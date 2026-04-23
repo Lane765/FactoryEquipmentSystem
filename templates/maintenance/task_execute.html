@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Execute Maintenance Task{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-white"><i class="fas fa-play-circle text-primary me-2"></i>Execute Maintenance Task</h2>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Task Details -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Task Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Task ID</div>
+                        <div class="col-sm-8 fw-bold text-white">#{{ task.id }}</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Equipment Name</div>
+                        <div class="col-sm-8 text-white">{{ task.equipment.name }}</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Location</div>
+                        <div class="col-sm-8 text-white">{{ task.equipment.workshop }}</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Task Type</div>
+                        <div class="col-sm-8">
+                            {% if task.task_type == 'Daily Maintenance' %}
+                                <span class="badge bg-info bg-opacity-10 text-info"><i class="fas fa-broom me-1"></i> Daily Maintenance</span>
+                            {% elif task.task_type == 'Scheduled Overhaul' %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary"><i class="fas fa-calendar-check me-1"></i> Scheduled Overhaul</span>
+                            {% elif task.task_type == 'Preventive Maintenance' %}
+                                <span class="badge bg-success bg-opacity-10 text-success"><i class="fas fa-shield-alt me-1"></i> Preventive Maintenance</span>
+                            {% elif task.task_type == 'Emergency Repair' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger"><i class="fas fa-exclamation-triangle me-1"></i> Emergency Repair</span>
+                            {% else %}
+                                {{ task.task_type }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Priority</div>
+                        <div class="col-sm-8">
+                            {% if task.priority == 'low' %}
+                                <span class="badge bg-info">Low</span>
+                            {% elif task.priority == 'medium' %}
+                                <span class="badge bg-warning text-dark">Medium</span>
+                            {% elif task.priority == 'high' %}
+                                <span class="badge bg-orange">High</span>
+                            {% elif task.priority == 'urgent' %}
+                                <span class="badge bg-danger">Urgent</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Scheduled Date</div>
+                        <div class="col-sm-8 text-white">{{ task.scheduled_date.strftime('%Y-%m-%d') if task.scheduled_date else '-' }}</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Assigned To</div>
+                        <div class="col-sm-8">
+                            {% if task.assigned_to %}
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar-sm me-2" style="width: 24px; height: 24px; border-radius: 50%; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px;">
+                                        {{ task.assigned_user.username[0]|upper }}
+                                    </div>
+                                    <span class="text-white">{{ task.assigned_user.username }}</span>
+                                </div>
+                            {% else %}
+                                <span class="text-muted fst-italic">Unassigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Current Status</div>
+                        <div class="col-sm-8">
+                            {% if task.status == 'pending' %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% elif task.status == 'in_progress' %}
+                                <span class="badge bg-primary">In Progress</span>
+                            {% elif task.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif task.status == 'cancelled' %}
+                                <span class="badge bg-dark">Cancelled</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-0">
+                        <div class="col-sm-4 text-muted">Description</div>
+                        <div class="col-sm-8 text-white">{{ task.description or 'None' }}</div>
+                    </div>
+
+                    {% if task.status == 'completed' %}
+                    <hr class="border-secondary my-4">
+                    <h6 class="text-success mb-3"><i class="fas fa-check-circle me-2"></i>Completion Details</h6>
+                    
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Actual Hours</div>
+                        <div class="col-sm-8 text-white">{{ task.work_hours or 0 }} Hours</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Completion Notes</div>
+                        <div class="col-sm-8 text-white">{{ task.maintenance_notes or 'None' }}</div>
+                    </div>
+
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Parts Used</div>
+                        <div class="col-sm-8 text-white">{{ task.materials_used or 'None' }}</div>
+                    </div>
+
+                    <div class="row mb-0">
+                        <div class="col-sm-4 text-muted">Completion Time</div>
+                        <div class="col-sm-8 text-white">
+                            {{ task.complete_time.strftime('%Y-%m-%d %H:%M') if task.complete_time else 'Not Completed' }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Task Actions</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Pending Status -->
+                    {% if task.status == 'pending' %}
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i> This task has not started yet. Click the button below to start.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.execute_task', task_id=task.id) }}">
+                        <input type="hidden" name="action" value="start">
+                        <button type="submit" class="btn btn-primary w-100 py-3 mb-3">
+                            <i class="fas fa-play me-2"></i> Start Task
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('maintenance.execute_task', task_id=task.id) }}">
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="btn btn-outline-secondary w-100"
+                                onclick="return confirm('Are you sure you want to cancel this task?')">
+                            <i class="fas fa-times me-2"></i> Cancel Task
+                        </button>
+                    </form>
+
+                    <!-- In Progress Status -->
+                    {% elif task.status == 'in_progress' %}
+                    <div class="alert alert-primary mb-4">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Task is in progress. Please fill in the details below upon completion.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.execute_task', task_id=task.id) }}">
+                        <input type="hidden" name="action" value="complete">
+
+                        <div class="mb-3">
+                            <label for="work_hours" class="form-label text-white">
+                                <i class="fas fa-clock me-1"></i> Actual Hours <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" step="0.5" class="form-control bg-dark text-white border-secondary" id="work_hours"
+                                   name="work_hours" min="0.5" max="999" required
+                                    placeholder="Enter actual hours">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="maintenance_notes" class="form-label text-white">
+                                <i class="fas fa-check-circle me-1"></i> Completion Notes <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control bg-dark text-white border-secondary" id="maintenance_notes"
+                                      name="maintenance_notes" rows="4" required
+                                       placeholder="Describe completion details, process, etc..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="materials_used" class="form-label text-white">
+                                <i class="fas fa-wrench me-1"></i> Parts Used
+                            </label>
+                            <textarea class="form-control bg-dark text-white border-secondary" id="materials_used"
+                                      name="materials_used" rows="3"
+                                       placeholder="List parts used, specs, quantity (optional)"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-3 mb-3">
+                            <i class="fas fa-check me-2"></i> Complete Task
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ url_for('maintenance.execute_task', task_id=task.id) }}">
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="btn btn-outline-danger w-100"
+                                onclick="return confirm('Are you sure you want to cancel this task?')">
+                            <i class="fas fa-times me-2"></i> Cancel Task
+                        </button>
+                    </form>
+
+                    <!-- Completed Status -->
+                    {% elif task.status == 'completed' %}
+                    <div class="alert alert-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i> Task Completed!
+                    </div>
+                    <a href="{{ url_for('maintenance.tasks') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-list me-2"></i> Back to Tasks
+                    </a>
+
+                    <!-- Cancelled Status -->
+                    {% elif task.status == 'cancelled' %}
+                    <div class="alert alert-dark mb-4">
+                        <i class="fas fa-times-circle me-2"></i> Task Cancelled.
+                    </div>
+                    <a href="{{ url_for('maintenance.tasks') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-list me-2"></i> Back to Tasks
+                    </a>
+                    {% endif %}
+
+                    {% if task.status != 'completed' and task.status != 'cancelled' %}
+                    <!-- Back Button -->
+                    <hr class="border-secondary my-4">
+                    <a href="{{ url_for('maintenance.tasks') }}" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Tasks
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

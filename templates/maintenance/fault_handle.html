@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Handle Fault{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-white"><i class="fas fa-wrench text-primary me-2"></i>Handle Fault</h2>
+        <a href="{{ url_for('maintenance.faults') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Fault Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Fault ID</div>
+                        <div class="col-sm-8 text-white fw-bold">#{{ fault.id }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Equipment</div>
+                        <div class="col-sm-8 text-white">
+                            {{ fault.equipment.name if fault.equipment else 'Unknown Equipment' }}
+                            <div class="small text-secondary">{{ fault.equipment.code if fault.equipment else '-' }}</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Location</div>
+                        <div class="col-sm-8 text-white">{{ fault.equipment.location if fault.equipment else '-' }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Model</div>
+                        <div class="col-sm-8 text-white">{{ fault.equipment.model if fault.equipment else '-' }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Severity</div>
+                        <div class="col-sm-8">
+                            {% if fault.severity == 'critical' %}
+                                <span class="badge bg-danger">Critical</span>
+                            {% elif fault.severity == 'high' %}
+                                <span class="badge bg-warning text-dark">High</span>
+                            {% elif fault.severity == 'medium' %}
+                                <span class="badge bg-info text-dark">Medium</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Low</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Reporter</div>
+                        <div class="col-sm-8 text-white">{{ fault.reporter.username if fault.reporter else '-' }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Reported Time</div>
+                        <div class="col-sm-8 text-white">{{ fault.reported_time.strftime('%Y-%m-%d %H:%M') if fault.reported_time else '-' }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Handler</div>
+                        <div class="col-sm-8 text-white">{{ fault.handler.username if fault.handler else '-' }}</div>
+                    </div>
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Status</div>
+                        <div class="col-sm-8">
+                            {% if fault.status == 'reported' %}
+                                <span class="badge bg-secondary">Reported</span>
+                            {% elif fault.status == 'assigned' %}
+                                <span class="badge bg-info text-dark">Assigned</span>
+                            {% elif fault.status == 'in_progress' %}
+                                <span class="badge bg-primary">In Progress</span>
+                            {% elif fault.status == 'resolved' %}
+                                <span class="badge bg-success">Resolved</span>
+                            {% elif fault.status == 'recurred' %}
+                                <span class="badge bg-danger">Recurred</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-0">
+                        <div class="col-sm-4 text-muted">Description</div>
+                        <div class="col-sm-8 text-white" style="white-space: pre-wrap;">{{ fault.description or 'No description provided' }}</div>
+                    </div>
+
+                    {% if fault.solution %}
+                    <hr class="border-secondary my-4">
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Solution</div>
+                        <div class="col-sm-8 text-white" style="white-space: pre-wrap;">{{ fault.solution }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if fault.parts_replaced %}
+                    <div class="row mb-3 pb-3 border-bottom border-secondary">
+                        <div class="col-sm-4 text-muted">Parts Replaced</div>
+                        <div class="col-sm-8 text-white" style="white-space: pre-wrap;">{{ fault.parts_replaced }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if fault.updated_at %}
+                    <div class="row mb-0">
+                        <div class="col-sm-4 text-muted">Last Updated</div>
+                        <div class="col-sm-8 text-white">{{ fault.updated_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if fault.status in ['reported', 'assigned'] %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-bell me-2"></i>Fault reported. Start handling to claim this task.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.handle_fault', fault_id=fault.id) }}">
+                        <input type="hidden" name="action" value="start">
+                        <button type="submit" class="btn btn-primary w-100 py-3">
+                            <i class="fas fa-play me-2"></i>Start Handling
+                        </button>
+                    </form>
+                    {% elif fault.status == 'in_progress' %}
+                    <div class="alert alert-primary">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Fault is in progress. Fill in the resolution details below.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.handle_fault', fault_id=fault.id) }}">
+                        <input type="hidden" name="action" value="resolve">
+                        <div class="mb-3">
+                            <label for="solution" class="form-label text-white">Solution</label>
+                            <textarea id="solution" name="solution" class="form-control bg-dark text-white border-secondary" rows="5" required placeholder="Describe the diagnosis steps and final fix"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="parts_replaced" class="form-label text-white">Parts Replaced</label>
+                            <textarea id="parts_replaced" name="parts_replaced" class="form-control bg-dark text-white border-secondary" rows="3" placeholder="Optional replacement parts list"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="cost" class="form-label text-white">Repair Cost (optional)</label>
+                            <input id="cost" name="cost" type="number" step="0.01" min="0" class="form-control bg-dark text-white border-secondary" placeholder="Stored in the resolution note">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-3">
+                            <i class="fas fa-check me-2"></i>Mark as Resolved
+                        </button>
+                    </form>
+                    {% elif fault.status == 'resolved' %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>Fault has been resolved.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.handle_fault', fault_id=fault.id) }}">
+                        <input type="hidden" name="action" value="recur">
+                        <button type="submit" class="btn btn-outline-danger w-100 mb-3" onclick="return confirm('Mark this fault as recurred?')">
+                            <i class="fas fa-redo me-2"></i>Mark as Recurred
+                        </button>
+                    </form>
+                    <a href="{{ url_for('maintenance.faults') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-list me-2"></i>Back to Fault List
+                    </a>
+                    {% elif fault.status == 'recurred' %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>This fault recurred and should be investigated again.
+                    </div>
+                    <form method="POST" action="{{ url_for('maintenance.handle_fault', fault_id=fault.id) }}">
+                        <input type="hidden" name="action" value="start">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-play me-2"></i>Restart Handling
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment Management{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-white"><i class="fas fa-cogs text-primary me-2"></i>Equipment Management</h2>
+        <a href="{{ url_for('admin.create_equipment') }}" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Add Equipment
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body p-3">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <label class="text-white me-3 mb-0"><i class="fas fa-filter text-secondary me-2"></i>Status:</label>
+                        <select class="form-select bg-dark text-white border-secondary" id="statusFilter" onchange="applyFilter()">
+                            <option value="">All Status</option>
+                            <option value="normal" {% if status_filter == 'normal' %}selected{% endif %}>Normal</option>
+                            <option value="warning" {% if status_filter == 'warning' %}selected{% endif %}>Warning</option>
+                            <option value="fault" {% if status_filter == 'fault' %}selected{% endif %}>Fault</option>
+                            <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                            <option value="offline" {% if status_filter == 'offline' %}selected{% endif %}>Offline</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <label class="text-white me-3 mb-0"><i class="fas fa-th text-secondary me-2"></i>Category:</label>
+                        <select class="form-select bg-dark text-white border-secondary" id="categoryFilter" onchange="applyFilter()">
+                            <option value="">All Categories</option>
+                            {% for category_value, category_label in category_options %}
+                            <option value="{{ category_value }}" {% if category_filter == category_value %}selected{% endif %}>{{ category_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipment Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead class="bg-dark text-uppercase text-secondary text-xs font-weight-bolder opacity-7">
+                        <tr>
+                            <th class="ps-4">Code</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Model</th>
+                            <th>Location</th>
+                            <th>Responsible</th>
+                            <th>Status</th>
+                            <th>Purchase Date</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eq in equipment.items %}
+                        <tr id="equipment-{{ eq.id }}">
+                            <td class="ps-4"><span class="fw-bold text-white">{{ eq.code }}</span></td>
+                            <td><span class="fw-bold">{{ eq.name }}</span></td>
+                            <td><span class="badge bg-secondary bg-opacity-10 text-secondary"><i class="fas fa-tag me-1"></i>{{ category_labels.get(eq.category, eq.category) }}</span></td>
+                            <td>{{ eq.model or '-' }}</td>
+                            <td><i class="fas fa-map-marker-alt text-secondary me-1"></i>{{ eq.location }}</td>
+                            <td>
+                                {% if eq.responsible_user %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar-xs me-2" style="width: 24px; height: 24px; border-radius: 50%; background: #3b82f6; color: white; display: flex; align-items-center; justify-content: center; font-size: 10px;">
+                                            {{ eq.responsible_user.real_name[0]|upper if eq.responsible_user.real_name else 'U' }}
+                                        </div>
+                                        <span>{{ eq.responsible_user.real_name }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if eq.status == 'normal' %}
+                                    <span class="badge bg-success">Normal</span>
+                                {% elif eq.status == 'warning' %}
+                                    <span class="badge bg-warning text-dark">Warning</span>
+                                {% elif eq.status == 'fault' %}
+                                    <span class="badge bg-danger">Fault</span>
+                                {% elif eq.status == 'maintenance' %}
+                                    <span class="badge bg-info text-dark">Maintenance</span>
+                                {% elif eq.status == 'offline' %}
+                                    <span class="badge bg-secondary">Offline</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-secondary">{{ eq.purchase_date | datetime('%Y-%m-%d') if eq.purchase_date else '-' }}</td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a href="{{ url_for('admin.edit_equipment', equipment_id=eq.id) }}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteEquipment({{ eq.id }}, '{{ eq.name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                                    <p class="mb-0">No Equipment Data Found</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if equipment.pages > 1 %}
+        <div class="card-footer bg-transparent border-top border-secondary py-3">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if equipment.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link bg-dark border-secondary text-white" href="{{ url_for('admin.equipment', page=equipment.prev_num, status=status_filter or None, category=category_filter or None) }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link bg-dark border-secondary text-muted"><i class="fas fa-chevron-left"></i></span>
+                        </li>
+                    {% endif %}
+
+                    {% for page_num in equipment.iter_pages() %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == equipment.page %}active{% endif %}">
+                                <a class="page-link {% if page_num == equipment.page %}bg-primary border-primary{% else %}bg-dark border-secondary text-white{% endif %}" href="{{ url_for('admin.equipment', page=page_num, status=status_filter or None, category=category_filter or None) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link bg-dark border-secondary text-muted">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if equipment.has_next %}
+                        <li class="page-item">
+                            <a class="page-link bg-dark border-secondary text-white" href="{{ url_for('admin.equipment', page=equipment.next_num, status=status_filter or None, category=category_filter or None) }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link bg-dark border-secondary text-muted"><i class="fas fa-chevron-right"></i></span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function applyFilter() {
+        const status = document.getElementById('statusFilter').value;
+        const category = document.getElementById('categoryFilter').value;
+        const params = new URLSearchParams();
+        if (status) params.set('status', status);
+        if (category) params.set('category', category);
+        const baseUrl = '{{ url_for("admin.equipment") }}';
+        const query = params.toString();
+        window.location.href = query ? `${baseUrl}?${query}` : baseUrl;
+    }
+
+    function deleteEquipment(equipmentId, equipmentName) {
+        if (!confirm(`Are you sure you want to delete equipment ${equipmentName}? This action cannot be undone!`)) return;
+
+        fetch(`/admin/equipment/${equipmentId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            alert('Operation failed: ' + error);
+        });
+    }
+</script>
+{% endblock %}

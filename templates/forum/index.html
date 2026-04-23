@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Forum - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-comments"></i> Forum Discussion
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+            <div>
+                <p style="color: #7f8c8d; margin: 0;">Share experience, discuss issues, grow together</p>
+            </div>
+            <button class="btn-metal btn-metal-success" onclick="location.href='{{ url_for('forum.create_post') }}'">
+                <i class="fas fa-plus"></i> New Post
+            </button>
+        </div>
+
+        <!-- Sections -->
+        <div class="dashboard-grid">
+            {% for section in sections %}
+            <div class="equipment-card" style="cursor: pointer;" onclick="location.href='{{ url_for('forum.section', section_id=section.id) }}'">
+                <div class="equipment-header">
+                    <div>
+                        <div style="font-size: 36px; color: #3498db; margin-bottom: var(--spacing-sm);">
+                            <i class="{{ section.icon or 'fas fa-comments' }}"></i>
+                        </div>
+                        <div class="equipment-name">{{ section.name }}</div>
+                        <div style="color: #7f8c8d; font-size: 14px; margin-top: 4px;">
+                            {{ section.description }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid #dee2e6;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; color: #7f8c8d; font-size: 13px;">
+                        <div>
+                            <i class="fas fa-file-alt"></i> {{ section_stats[section.id].post_count }} Topics
+                        </div>
+                        {% if section_stats[section.id].latest_post %}
+                        <div>
+                            <i class="fas fa-clock"></i> {{ section_stats[section.id].latest_post.created_at | timeago }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if section_stats[section.id].latest_post %}
+                    <div style="margin-top: var(--spacing-sm); padding: var(--spacing-sm); background: #f8f9fa; border-radius: var(--radius-sm); font-size: 13px;">
+                        <div style="color: #2c3e50; font-weight: 600; margin-bottom: 4px;">
+                            Latest: {{ section_stats[section.id].latest_post.title | truncate(40) }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if current_user.role == 'admin' %}
+        <div style="margin-top: var(--spacing-xl); text-align: center;">
+            <button class="btn-metal btn-metal-primary" onclick="location.href='{{ url_for('forum.admin_posts') }}'">
+                <i class="fas fa-cog"></i> Manage Posts
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

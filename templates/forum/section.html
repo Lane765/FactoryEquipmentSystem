@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.name }} - Forum - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <!-- Breadcrumb -->
+        <div style="margin-bottom: var(--spacing-md); color: #7f8c8d;">
+            <a href="{{ url_for('forum.index') }}" style="color: inherit; text-decoration: none;">
+                <i class="fas fa-home"></i> Forum Home
+            </a>
+            <i class="fas fa-chevron-right" style="font-size: 12px; margin: 0 8px;"></i>
+            <span>{{ section.name }}</span>
+        </div>
+
+        <!-- Section Header -->
+        <div class="panel-wood-header">
+            <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+                <div style="font-size: 32px; color: #3498db;">
+                    <i class="{{ section.icon or 'fas fa-comments' }}"></i>
+                </div>
+                <div>
+                    <div>{{ section.name }}</div>
+                    <div style="font-size: 14px; color: #7f8c8d; font-weight: normal; margin-top: 4px;">
+                        {{ section.description }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+            <div class="btn-group">
+                <a href="{{ url_for('forum.section', section_id=section.id, sort='latest') }}"
+                   class="btn-metal btn-metal-secondary {% if sort_by == 'latest' %}active{% endif %}"
+                   style="border-top-right-radius: 0; border-bottom-right-radius: 0;">
+                    Latest
+                </a>
+                <a href="{{ url_for('forum.section', section_id=section.id, sort='popular') }}"
+                   class="btn-metal btn-metal-secondary {% if sort_by == 'popular' %}active{% endif %}"
+                   style="border-radius: 0;">
+                    Popular
+                </a>
+                <a href="{{ url_for('forum.section', section_id=section.id, sort='trending') }}"
+                   class="btn-metal btn-metal-secondary {% if sort_by == 'trending' %}active{% endif %}"
+                   style="border-top-left-radius: 0; border-bottom-left-radius: 0;">
+                    Trending
+                </a>
+            </div>
+
+            <button class="btn-metal btn-metal-success" onclick="location.href='{{ url_for('forum.create_post') }}?section_id={{ section.id }}'">
+                <i class="fas fa-plus"></i> New Post
+            </button>
+        </div>
+
+        <!-- Post List -->
+        <div class="list-group">
+            {% for post in posts.items %}
+            <div class="list-group-item" style="padding: var(--spacing-md); border-bottom: 1px solid #eee; display: flex; align-items: flex-start; gap: var(--spacing-md);">
+                <!-- Avatar/Icon -->
+                <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #7f8c8d;">
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <!-- Content -->
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                        {% if post.is_pinned %}
+                        <span class="badge badge-danger" style="font-size: 12px; padding: 2px 6px;">Pinned</span>
+                        {% endif %}
+                        {% if post.is_featured %}
+                        <span class="badge badge-warning" style="font-size: 12px; padding: 2px 6px;">Featured</span>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('forum.post', post_id=post.id) }}" style="color: #2c3e50; text-decoration: none; font-weight: 600; font-size: 16px;">
+                            {{ post.title }}
+                        </a>
+                    </div>
+                    
+                    <div style="color: #7f8c8d; font-size: 13px; display: flex; gap: var(--spacing-md);">
+                        <span><i class="fas fa-user"></i> {{ post.author.username }}</span>
+                        <span><i class="fas fa-clock"></i> {{ post.created_at | timeago }}</span>
+                        {% if post.last_reply_at %}
+                        <span><i class="fas fa-reply"></i> Last reply: {{ post.last_reply_at | timeago }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div style="text-align: right; min-width: 80px;">
+                    <div style="font-size: 18px; color: #3498db; font-weight: 600;">{{ post.reply_count }}</div>
+                    <div style="font-size: 12px; color: #95a5a6;">Replies</div>
+                </div>
+                <div style="text-align: right; min-width: 60px;">
+                    <div style="font-size: 14px; color: #7f8c8d;">{{ post.view_count }}</div>
+                    <div style="font-size: 12px; color: #95a5a6;">Views</div>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: var(--spacing-xl); color: #7f8c8d;">
+                <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: var(--spacing-md);">
+                </i>
+                <p>No posts yet. Be the first to post!</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if posts.pages > 1 %}
+        <div class="pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: var(--spacing-lg);">
+            {% if posts.has_prev %}
+                <a href="{{ url_for('forum.section', section_id=section.id, sort=sort_by, page=posts.prev_num) }}" class="btn-metal btn-metal-secondary btn-sm">Prev</a>
+            {% endif %}
+            
+            {% for page_num in posts.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != posts.page %}
+                        <a href="{{ url_for('forum.section', section_id=section.id, sort=sort_by, page=page_num) }}" class="btn-metal btn-metal-secondary btn-sm">{{ page_num }}</a>
+                    {% else %}
+                        <span class="btn-metal btn-metal-primary btn-sm">{{ page_num }}</span>
+                    {% endif %}
+                {% else %}
+                    <span class="btn-metal btn-metal-secondary btn-sm disabled">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if posts.has_next %}
+                <a href="{{ url_for('forum.section', section_id=section.id, sort=sort_by, page=posts.next_num) }}" class="btn-metal btn-metal-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.active {
+    background-color: #bdc3c7 !important;
+    color: #2c3e50 !important;
+}
+</style>
+{% endblock %}

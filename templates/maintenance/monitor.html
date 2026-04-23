@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment Monitor{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    .metric-tile {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 0.85rem;
+    }
+
+    .metric-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.82rem;
+    }
+
+    .history-param-btn.active {
+        background-color: var(--md-primary);
+        color: var(--md-on-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-white"><i class="fas fa-desktop text-primary me-2"></i>Real-time Monitor</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" id="refreshBtn" onclick="refreshData()">
+                <i class="fas fa-sync-alt me-2"></i>Refresh
+            </button>
+            <button class="btn btn-success" onclick="batchPredict()">
+                <i class="fas fa-brain me-2"></i>Batch Predict
+            </button>
+            <button class="btn btn-info text-white" onclick="exportBatchReport()">
+                <i class="fas fa-file-export me-2"></i>Export Report
+            </button>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body p-3">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label text-white">Status</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="statusFilter" onchange="filterEquipment()">
+                        <option value="all">All</option>
+                        <option value="normal">Normal</option>
+                        <option value="warning">Warning</option>
+                        <option value="fault">Fault</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white">Workshop</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="workshopFilter" onchange="filterEquipment()">
+                        <option value="all">All Workshops</option>
+                        {% for workshop in workshops %}
+                        <option value="{{ workshop }}">{{ workshop }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white">Type</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="typeFilter" onchange="filterEquipment()">
+                        <option value="all">All Types</option>
+                        {% for equipment_type in equipment_types %}
+                        <option value="{{ equipment_type }}">{{ equipment_type|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 monitor-grid" id="monitorGrid">
+        {% for eq in equipment %}
+        <div class="col-xl-3 col-lg-4 col-md-6 equipment-card-wrapper"
+             data-status="{{ eq.status }}"
+             data-workshop="{{ eq.workshop }}"
+             data-type="{{ eq.equipment_type or 'unknown' }}">
+            <div class="card h-100 border-start border-4 {% if eq.status == 'normal' %}border-success{% elif eq.status == 'warning' %}border-warning{% elif eq.status == 'maintenance' %}border-info{% else %}border-danger{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-start pb-2">
+                    <div>
+                        <h5 class="card-title mb-1 text-white">{{ eq.name }}</h5>
+                        <div class="text-secondary small">{{ eq.code }}</div>
+                    </div>
+                    <span class="badge {% if eq.status == 'normal' %}bg-success{% elif eq.status == 'warning' %}bg-warning text-dark{% elif eq.status == 'maintenance' %}bg-info text-dark{% else %}bg-danger{% endif %}">
+                        {{ eq.status|capitalize }}
+                    </span>
+                </div>
+                <div class="card-body pt-2">
+                    <div class="small text-secondary mb-3">{{ eq.workshop or 'Unknown workshop' }} · {{ eq.equipment_type or 'unknown' }}</div>
+                    <div class="row g-2 mb-3">
+                        {% set current = eq.current_params or {} %}
+                        <div class="col-6">
+                            <div class="metric-tile">
+                                <div class="metric-label">Temp</div>
+                                <div class="fw-bold text-white">{{ "%.1f"|format(current.get('temperature') or 0) if current.get('temperature') is not none else '--' }} <span class="small text-secondary">C</span></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-tile">
+                                <div class="metric-label">Vibration</div>
+                                <div class="fw-bold text-white">{{ "%.2f"|format(current.get('vibration') or 0) if current.get('vibration') is not none else '--' }} <span class="small text-secondary">mm/s</span></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-tile">
+                                <div class="metric-label">Speed</div>
+                                <div class="fw-bold text-white">{{ "%.0f"|format(current.get('speed') or 0) if current.get('speed') is not none else '--' }} <span class="small text-secondary">rpm</span></div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-tile">
+                                <div class="metric-label">Current</div>
+                                <div class="fw-bold text-white">{{ "%.1f"|format(current.get('current') or 0) if current.get('current') is not none else '--' }} <span class="small text-secondary">A</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-secondary mb-3">{{ 'Status: ' ~ (eq.status|capitalize) }}</div>
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button class="btn btn-sm btn-outline-primary flex-fill" onclick='viewHistory({{ eq.id }}, {{ eq.name|tojson }})'>
+                            <i class="fas fa-chart-line me-1"></i>History
+                        </button>
+                        <button class="btn btn-sm btn-outline-success flex-fill" onclick="predictFault({{ eq.id }})">
+                            <i class="fas fa-brain me-1"></i>Predict
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="historyModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white">History Trend</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="historyContent">
+                <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="predictionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white"><i class="fas fa-brain text-primary me-2"></i>Prediction Result</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="predictionContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <p class="text-secondary">AI analyzing...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="batchModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white"><i class="fas fa-list-ul text-primary me-2"></i>Batch Prediction Result</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="batchContent">
+                <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const historyModal = new bootstrap.Modal(document.getElementById('historyModal'));
+    const predictionModal = new bootstrap.Modal(document.getElementById('predictionModal'));
+    const batchModal = new bootstrap.Modal(document.getElementById('batchModal'));
+
+    let historyChart = null;
+    let historyState = { points: [], parameter: 'temperature', equipmentName: '' };
+
+    const parameterConfig = {
+        temperature: { label: 'Temperature', unit: 'C', color: '#ef4444' },
+        vibration: { label: 'Vibration', unit: 'mm/s', color: '#f59e0b' },
+        speed: { label: 'Speed', unit: 'rpm', color: '#3b82f6' },
+        current: { label: 'Current', unit: 'A', color: '#22c55e' },
+        voltage: { label: 'Voltage', unit: 'V', color: '#a855f7' }
+    };
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatMetric(value, digits = 1) {
+        return value === null || value === undefined || Number.isNaN(Number(value))
+            ? '--'
+            : Number(value).toFixed(digits);
+    }
+
+    function statusTheme(status) {
+        if (status === 'normal') return { border: 'border-success', badge: 'bg-success' };
+        if (status === 'warning') return { border: 'border-warning', badge: 'bg-warning text-dark' };
+        if (status === 'maintenance') return { border: 'border-info', badge: 'bg-info text-dark' };
+        return { border: 'border-danger', badge: 'bg-danger' };
+    }
+
+    function renderEquipmentCard(eq) {
+        const theme = statusTheme(eq.status);
+        const current = eq.current_params || {};
+        return `
+            <div class="col-xl-3 col-lg-4 col-md-6 equipment-card-wrapper"
+                 data-status="${escapeHtml(eq.status || 'unknown')}"
+                 data-workshop="${escapeHtml(eq.workshop || '')}"
+                 data-type="${escapeHtml(eq.equipment_type || 'unknown')}">
+                <div class="card h-100 border-start border-4 ${theme.border}">
+                    <div class="card-header d-flex justify-content-between align-items-start pb-2">
+                        <div>
+                            <h5 class="card-title mb-1 text-white">${escapeHtml(eq.name)}</h5>
+                            <div class="text-secondary small">${escapeHtml(eq.code)}</div>
+                        </div>
+                        <span class="badge ${theme.badge}">${escapeHtml(eq.status || 'unknown')}</span>
+                    </div>
+                    <div class="card-body pt-2">
+                        <div class="small text-secondary mb-3">${escapeHtml(eq.workshop || 'Unknown workshop')} · ${escapeHtml(eq.equipment_type || 'unknown')}</div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="metric-tile">
+                                    <div class="metric-label">Temp</div>
+                                    <div class="fw-bold text-white">${formatMetric(current.temperature, 1)} <span class="small text-secondary">C</span></div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-tile">
+                                    <div class="metric-label">Vibration</div>
+                                    <div class="fw-bold text-white">${formatMetric(current.vibration, 2)} <span class="small text-secondary">mm/s</span></div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-tile">
+                                    <div class="metric-label">Speed</div>
+                                    <div class="fw-bold text-white">${formatMetric(current.speed, 0)} <span class="small text-secondary">rpm</span></div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-tile">
+                                    <div class="metric-label">Current</div>
+                                    <div class="fw-bold text-white">${formatMetric(current.current, 1)} <span class="small text-secondary">A</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mb-3">${escapeHtml(eq.status_reason || 'Status information unavailable')}</div>
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button class="btn btn-sm btn-outline-primary flex-fill" onclick='viewHistory(${Number(eq.id)}, ${JSON.stringify(eq.name || "")})'>
+                                <i class="fas fa-chart-line me-1"></i>History
+                            </button>
+                            <button class="btn btn-sm btn-outline-success flex-fill" onclick="predictFault(${Number(eq.id)})">
+                                <i class="fas fa-brain me-1"></i>Predict
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function filterEquipment() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const workshopFilter = document.getElementById('workshopFilter').value;
+        const typeFilter = document.getElementById('typeFilter').value;
+        document.querySelectorAll('.equipment-card-wrapper').forEach(card => {
+            const status = card.getAttribute('data-status');
+            const workshop = card.getAttribute('data-workshop');
+            const type = card.getAttribute('data-type');
+            const visible =
+                (statusFilter === 'all' || status === statusFilter) &&
+                (workshopFilter === 'all' || workshop === workshopFilter) &&
+                (typeFilter === 'all' || type === typeFilter);
+            card.style.display = visible ? 'block' : 'none';
+        });
+    }
+
+    async function refreshData() {
+        const refreshBtn = document.getElementById('refreshBtn');
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Refreshing';
+        try {
+            const response = await fetch('/maintenance/api/monitor/summary');
+            const payload = await response.json();
+            const grid = document.getElementById('monitorGrid');
+            const equipment = Array.isArray(payload.equipment) ? payload.equipment : [];
+            grid.innerHTML = equipment.map(renderEquipmentCard).join('') || '<div class="col-12"><div class="card"><div class="card-body text-center text-secondary py-5">No equipment matched the current filters</div></div></div>';
+            filterEquipment();
+        } catch (error) {
+            alert('Failed to refresh monitor data.');
+        } finally {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Refresh';
+        }
+    }
+
+    function buildHistorySummary(points) {
+        return Object.entries(parameterConfig).map(([key, config]) => {
+            const values = points.map(point => Number(point[key])).filter(value => !Number.isNaN(value));
+            const latest = values.length ? values[values.length - 1] : null;
+            const avg = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+            return `
+                <div class="col-md-4 col-xl-2">
+                    <div class="metric-tile h-100">
+                        <div class="metric-label">${config.label}</div>
+                        <div class="h5 text-white mb-1">${formatMetric(latest, key === 'speed' || key === 'voltage' ? 0 : 1)}</div>
+                        <div class="small text-secondary">Avg ${formatMetric(avg, key === 'speed' || key === 'voltage' ? 0 : 1)} ${config.unit}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderHistory(parameter) {
+        historyState.parameter = parameter;
+        const { points, equipmentName } = historyState;
+        const content = document.getElementById('historyContent');
+        const buttons = Object.entries(parameterConfig).map(([key, config]) => `
+            <button class="btn btn-sm btn-outline-secondary history-param-btn ${parameter === key ? 'active' : ''}" onclick="renderHistory('${key}')">
+                ${config.label}
+            </button>
+        `).join('');
+
+        content.innerHTML = `
+            <div class="p-2">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <div>
+                        <h5 class="text-white mb-1">${escapeHtml(equipmentName)} 7-Day Trend</h5>
+                        <div class="small text-secondary">Showing temperature, vibration, speed, current and voltage history</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">${buttons}</div>
+                </div>
+                <div class="row g-3 mb-4">${buildHistorySummary(points)}</div>
+                <div class="bg-white rounded p-3">
+                    <canvas id="historyChart" height="110"></canvas>
+                </div>
+            </div>
+        `;
+
+        const labels = points.map(point => {
+            const date = new Date(point.timestamp.replace(' ', 'T'));
+            return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        });
+        const config = parameterConfig[parameter];
+        const values = points.map(point => {
+            const value = Number(point[parameter]);
+            return Number.isNaN(value) ? null : value;
+        });
+
+        if (historyChart) {
+            historyChart.destroy();
+        }
+        historyChart = new Chart(document.getElementById('historyChart'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: `${config.label} (${config.unit})`,
+                    data: values,
+                    borderColor: config.color,
+                    backgroundColor: `${config.color}22`,
+                    tension: 0.25,
+                    borderWidth: 2,
+                    pointRadius: 1.5,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: false }
+                }
+            }
+        });
+    }
+
+    async function viewHistory(equipmentId, equipmentName) {
+        historyModal.show();
+        const content = document.getElementById('historyContent');
+        content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>';
+        try {
+            const response = await fetch(`/maintenance/api/equipment/${equipmentId}/history?hours=168`);
+            const payload = await response.json();
+            const points = Array.isArray(payload.data) ? payload.data : [];
+            if (!points.length) {
+                content.innerHTML = '<div class="text-center py-5 text-secondary">No history data available for the last 7 days.</div>';
+                return;
+            }
+            historyState = { points, parameter: 'temperature', equipmentName };
+            renderHistory('temperature');
+        } catch (error) {
+            content.innerHTML = '<div class="text-center py-5 text-danger">Failed to load history data.</div>';
+        }
+    }
+
+    async function predictFault(equipmentId) {
+        predictionModal.show();
+        const content = document.getElementById('predictionContent');
+        content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-3"></div><p class="text-secondary">AI analyzing...</p></div>';
+        try {
+            const response = await fetch(`/maintenance/api/predict/${equipmentId}`);
+            const data = await response.json();
+            displayPredictionResult(data);
+        } catch (error) {
+            content.innerHTML = '<div class="text-center py-5 text-danger"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Prediction failed</p></div>';
+        }
+    }
+
+    function displayPredictionResult(data) {
+        const content = document.getElementById('predictionContent');
+        if (data && data.error) {
+            content.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger mb-2">${escapeHtml(data.error)}</h5>
+                    <p class="text-secondary">Please check whether monitoring data is available.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const probability = Number(data.fault_probability || 0);
+        const remaining = Number(data.remaining_life || 0);
+        const riskColor = probability < 30 ? 'success' : probability < 60 ? 'warning' : 'danger';
+        const riskText = probability < 30 ? 'Low Risk' : probability < 60 ? 'Medium Risk' : 'High Risk';
+
+        content.innerHTML = `
+            <div class="p-3">
+                <div class="text-center mb-4">
+                    <div class="h1 fw-bold text-${riskColor} mb-2">${probability.toFixed(1)}%</div>
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-${riskColor}" role="progressbar" style="width: ${probability}%"></div>
+                    </div>
+                    <div class="badge bg-${riskColor}">${riskText}</div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="metric-tile text-center">
+                            <div class="metric-label">Remaining Life</div>
+                            <div class="h4 text-white mb-0">${remaining} h</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric-tile text-center">
+                            <div class="metric-label">Confidence</div>
+                            <div class="h4 text-info mb-0">${Number(data.confidence || 0).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-secondary mb-1">Equipment</div>
+                    <div class="text-white">${escapeHtml(data.equipment_name || '')} <span class="text-secondary">${escapeHtml(data.equipment_code || '')}</span></div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-secondary mb-1">Suspected Component</div>
+                    <div class="p-3 bg-dark border border-warning rounded text-white">${escapeHtml(data.suspected_component || 'No obvious anomaly')}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="small text-secondary mb-1">Recommendation</div>
+                    <div class="p-3 bg-dark border border-info rounded text-white">${escapeHtml(data.recommendation || 'Equipment is in good condition.')}</div>
+                </div>
+                <div class="small text-secondary mb-4">Model Version: ${escapeHtml(data.model_version || 'N/A')}</div>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" onclick="createMaintenanceTask(${Number(data.equipment_id)})">
+                        <i class="fas fa-plus me-2"></i>Create Maintenance Task
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function createMaintenanceTask(equipmentId) {
+        window.location.href = `/maintenance/tasks/create?equipment_id=${equipmentId}`;
+    }
+
+    async function batchPredict() {
+        const workshop = document.getElementById('workshopFilter').value;
+        const equipmentType = document.getElementById('typeFilter').value;
+        const content = document.getElementById('batchContent');
+        const params = new URLSearchParams();
+        if (workshop && workshop !== 'all') params.set('workshop', workshop);
+        if (equipmentType && equipmentType !== 'all') params.set('equipment_type', equipmentType);
+
+        batchModal.show();
+        content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-3"></div><p class="text-secondary">Running batch prediction...</p></div>';
+        try {
+            const response = await fetch(`/maintenance/api/predict/batch?${params.toString()}`);
+            const data = await response.json();
+            const rows = Array.isArray(data.priority_order) ? data.priority_order : [];
+            const itemsHtml = rows.length ? rows.map(row => `
+                <tr>
+                    <td class="text-white">
+                        <div>${escapeHtml(row.equipment_name || 'Unknown')}</div>
+                        <div class="small text-secondary">${escapeHtml(row.equipment_code || ('#' + row.equipment_id))}</div>
+                    </td>
+                    <td class="text-white">${Number(row.fault_probability || 0).toFixed(1)}%</td>
+                    <td class="text-white">${Number(row.remaining_life || 0)} h</td>
+                    <td class="text-white">${escapeHtml(row.suspected_component || 'None')}</td>
+                    <td class="text-secondary">${escapeHtml(row.model_version || 'N/A')}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" class="text-center text-secondary py-4">No equipment matched the current filters</td></tr>';
+
+            content.innerHTML = `
+                <div class="p-3">
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-label">Total Equipment</div>
+                                <div class="h4 text-white mb-0">${Number(data.total || 0)}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-label">High Risk</div>
+                                <div class="h4 text-danger mb-0">${Number(data.high_risk_count || 0)}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-label">Risk Threshold</div>
+                                <div class="h4 text-warning mb-0">${Number(data.high_risk_threshold || 0).toFixed(0)}%</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-tile">
+                                <div class="metric-label">Applied Type</div>
+                                <div class="h6 text-white mb-0">${escapeHtml(data.equipment_type || 'all')}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Risk</th>
+                                    <th>Remaining Life</th>
+                                    <th>Suspected Component</th>
+                                    <th>Model</th>
+                                </tr>
+                            </thead>
+                            <tbody>${itemsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        } catch (error) {
+            content.innerHTML = '<div class="text-center py-5 text-danger">Failed to run batch prediction.</div>';
+        }
+    }
+
+    function exportBatchReport() {
+        const workshop = document.getElementById('workshopFilter').value;
+        const equipmentType = document.getElementById('typeFilter').value;
+        const params = new URLSearchParams();
+        if (workshop && workshop !== 'all') params.set('workshop', workshop);
+        if (equipmentType && equipmentType !== 'all') params.set('equipment_type', equipmentType);
+        window.location.href = `/maintenance/api/predict/batch/report?${params.toString()}`;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Knowledge Articles{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+            <div class="panel-wood-header" style="margin-bottom:0;">
+                <i class="fas fa-book"></i> Manage Articles
+            </div>
+            <a href="{{ url_for('knowledge.admin_create_article') }}" class="btn-metal btn-metal-success">
+                <i class="fas fa-plus"></i> New Article
+            </a>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:20px;">
+            {% for option in ['all', 'draft', 'pending_review', 'approved', 'archived'] %}
+            <a href="{{ url_for('knowledge.admin_articles', status=option) }}"
+               class="btn-metal btn-metal-secondary {% if status == option %}active{% endif %}">
+                {{ option|replace('_', ' ')|title }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="card-paper" style="padding:0;">
+            <table class="table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc; border-bottom:1px solid #e5e7eb;">
+                        <th style="padding:12px; text-align:left;">Title</th>
+                        <th style="padding:12px; text-align:left;">Category</th>
+                        <th style="padding:12px; text-align:left;">Status</th>
+                        <th style="padding:12px; text-align:left;">Version</th>
+                        <th style="padding:12px; text-align:left;">Updated</th>
+                        <th style="padding:12px; text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles.items %}
+                    <tr style="border-bottom:1px solid #e5e7eb;">
+                        <td style="padding:12px;">
+                            <a href="{{ url_for('knowledge.article', article_id=article.id) }}" style="color:#111827; font-weight:700; text-decoration:none;">
+                                {{ article.title }}
+                            </a>
+                        </td>
+                        <td style="padding:12px;">{{ article.category.name if article.category else '-' }}</td>
+                        <td style="padding:12px;">{{ article.status|replace('_', ' ')|title }}</td>
+                        <td style="padding:12px;">v{{ article.version }}</td>
+                        <td style="padding:12px;">{{ article.updated_at | datetime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="padding:12px; text-align:right;">
+                            <a href="{{ url_for('knowledge.admin_edit_article', article_id=article.id) }}" class="btn-metal btn-metal-primary btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form action="{{ url_for('knowledge.admin_delete_article', article_id=article.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Delete this article?');">
+                                <button type="submit" class="btn-metal btn-metal-danger btn-sm">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="padding:24px; text-align:center; color:#6b7280;">No articles found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.active {
+    background-color: #bdc3c7 !important;
+    color: #2c3e50 !important;
+}
+</style>
+{% endblock %}

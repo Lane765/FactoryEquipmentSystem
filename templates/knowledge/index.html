@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Base{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    .knowledge-search-input {
+        background: #ffffff;
+        color: #111827;
+        caret-color: #111827;
+    }
+
+    .knowledge-search-input::placeholder {
+        color: #6b7280;
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-book"></i> Knowledge Base
+        </div>
+
+        <div style="background:#ffffff; padding:20px; border-radius:16px; margin-bottom:24px; box-shadow:var(--shadow-sm);">
+            <form action="{{ url_for('knowledge.search') }}" method="get" style="display:flex; gap:12px;">
+                <input type="text" name="q" class="input-metal knowledge-search-input" placeholder="Search knowledge articles..." style="flex:1;" autofocus>
+                <button type="submit" class="btn-metal btn-metal-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </form>
+        </div>
+
+        <h3 style="margin-bottom:20px; color:#111827;">
+            <i class="fas fa-folder-open"></i> Categories
+        </h3>
+
+        <div class="dashboard-grid" style="margin-bottom:32px;">
+            {% for category in categories %}
+            <div class="card-paper" style="cursor:pointer;" onclick="location.href='{{ url_for('knowledge.category', category_id=category.id) }}'">
+                <div style="font-size:32px; margin-bottom:12px; color:#2563eb;">
+                    <i class="{{ category.icon or 'fas fa-book' }}"></i>
+                </div>
+                <h4 style="color:#111827; margin-bottom:8px;">{{ category.name }}</h4>
+                <p style="color:#6b7280; font-size:13px; line-height:1.6; margin-bottom:16px;">
+                    {{ category.description }}
+                </p>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #e5e7eb;">
+                    <span style="color:#6b7280; font-size:13px;">
+                        <i class="fas fa-file-alt"></i> {{ category_stats.get(category.id, 0) }} Articles
+                    </span>
+                    <span class="badge badge-info">Open</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if featured_articles %}
+        <h3 style="margin-bottom:20px; color:#111827;">
+            <i class="fas fa-star"></i> Featured Articles
+        </h3>
+
+        <div class="dashboard-grid" style="margin-bottom:32px;">
+            {% for article in featured_articles %}
+            <div class="card-paper" style="cursor:pointer;" onclick="location.href='{{ url_for('knowledge.article', article_id=article.id) }}'">
+                <div style="display:flex; gap:12px;">
+                    <div style="font-size:30px; color:#f59e0b;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <h4 style="color:#111827; margin-bottom:8px;">{{ article.title }}</h4>
+                        <div style="color:#6b7280; font-size:13px;">
+                            <i class="fas fa-eye"></i> {{ article.view_count }} Views
+                            <span style="margin-left:12px;">
+                                <i class="fas fa-thumbs-up"></i> {{ article.helpful_count }} Helpful
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h3 style="margin-bottom:20px; color:#111827;">
+            <i class="fas fa-clock"></i> Recent Articles
+        </h3>
+
+        <div class="card-paper">
+            <div class="task-list">
+                {% for article in recent_articles %}
+                <div class="task-item" style="cursor:pointer;" onclick="location.href='{{ url_for('knowledge.article', article_id=article.id) }}'">
+                    <div class="task-header">
+                        <div class="task-title">{{ article.title }}</div>
+                        {% if article.equipment_type %}
+                        <span class="badge badge-secondary">{{ article.equipment_type }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="task-meta">
+                        <div class="task-meta-item">
+                            <i class="fas fa-clock"></i> {{ article.published_at | timeago if article.published_at else 'Unpublished' }}
+                        </div>
+                        <div class="task-meta-item">
+                            <i class="fas fa-eye"></i> {{ article.view_count }} Views
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if current_user.role == 'admin' %}
+        <div style="margin-top:32px; text-align:center;">
+            <button class="btn-metal btn-metal-success" onclick="location.href='{{ url_for('knowledge.admin_create_article') }}'">
+                <i class="fas fa-plus"></i> Create Article
+            </button>
+            <button class="btn-metal btn-metal-primary" onclick="location.href='{{ url_for('knowledge.admin_articles') }}'">
+                <i class="fas fa-cog"></i> Manage Articles
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

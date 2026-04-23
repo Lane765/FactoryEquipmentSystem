@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Material You Login Page */
+    body {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 100vh !important;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%) !important;
+        position: relative;
+        overflow: hidden;
+        flex-direction: column !important;
+    }
+
+    /* Hide navbar and sidebar on login page */
+    .navbar,
+    .sidebar,
+    .footer {
+        display: none !important;
+    }
+
+    .layout-container {
+        display: contents !important;
+    }
+
+    .main-content {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Animated Background Blobs */
+    body::before,
+    body::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.3;
+        animation: float 20s ease-in-out infinite;
+    }
+
+    body::before {
+        width: 600px;
+        height: 600px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        top: -200px;
+        left: -200px;
+        animation-delay: 0s;
+    }
+
+    body::after {
+        width: 500px;
+        height: 500px;
+        background: linear-gradient(135deg, #ec4899, #f43f5e);
+        bottom: -150px;
+        right: -150px;
+        animation-delay: 10s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(50px, -50px) scale(1.1); }
+        66% { transform: translate(-50px, 50px) scale(0.9); }
+    }
+
+    .login-container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .login-box {
+        width: 480px;
+        padding: 0;
+    }
+
+    /* Material You Card */
+    .login-card {
+        background: rgba(30, 41, 59, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: var(--md-radius-3xl);
+        padding: var(--md-space-10);
+        box-shadow: var(--md-elevation-5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+    }
+
+    /* Login Header */
+    .login-header {
+        text-align: center;
+        margin-bottom: var(--md-space-8);
+    }
+
+    .login-icon {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto var(--md-space-5);
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-radius: var(--md-radius-3xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--md-elevation-4);
+        animation: iconPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+        0%, 100% { transform: scale(1); box-shadow: var(--md-elevation-4); }
+        50% { transform: scale(1.05); box-shadow: var(--md-elevation-5); }
+    }
+
+    .login-icon i {
+        font-size: 48px;
+        color: white;
+    }
+
+    .login-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #f1f5f9;
+        margin: 0;
+        margin-bottom: var(--md-space-2);
+        letter-spacing: -0.5px;
+    }
+
+    .login-subtitle {
+        font-size: 15px;
+        color: #cbd5e1;
+        font-weight: 500;
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: var(--md-space-3);
+        color: #e2e8f0;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label i {
+        margin-right: var(--md-space-2);
+        color: #818cf8;
+    }
+
+    /* Material You Input */
+    .input-wrapper {
+        position: relative;
+    }
+
+    .md-input-login {
+        width: 100%;
+        padding: var(--md-space-4);
+        padding-left: var(--md-space-12);
+        background-color: rgba(51, 65, 85, 0.6);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-xl);
+        color: #f1f5f9;
+        font-size: 15px;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+        outline: none;
+    }
+
+    .md-input-login::placeholder {
+        color: #94a3b8;
+    }
+
+    .md-input-login:focus {
+        border-color: #6366f1;
+        background-color: rgba(51, 65, 85, 0.8);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+    }
+
+    .input-icon {
+        position: absolute;
+        left: var(--md-space-4);
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 20px;
+        transition: color var(--md-transition-fast);
+    }
+
+    .md-input-login:focus + .input-icon {
+        color: #818cf8;
+    }
+
+    /* Remember & Forgot */
+    .remember-forgot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--md-space-6);
+        font-size: 14px;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        color: #cbd5e1;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #6366f1;
+    }
+
+    .forgot-link {
+        color: #818cf8;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color var(--md-transition-fast);
+    }
+
+    .forgot-link:hover {
+        color: #a78bfa;
+    }
+
+    /* Login Button */
+    .login-button {
+        width: 100%;
+        padding: var(--md-space-4);
+        font-size: 16px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        border-radius: var(--md-radius-xl);
+        cursor: pointer;
+        transition: all var(--md-transition-base);
+        box-shadow: var(--md-elevation-3);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: var(--md-space-5);
+    }
+
+    .login-button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width var(--md-transition-base), height var(--md-transition-base);
+    }
+
+    .login-button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-5);
+    }
+
+    .login-button:hover::before {
+        width: 400px;
+        height: 400px;
+    }
+
+    .login-button:active {
+        transform: translateY(0);
+    }
+
+    .login-button i {
+        margin-right: var(--md-space-2);
+    }
+
+    /* Login Footer */
+    .login-footer {
+        text-align: center;
+        margin-top: var(--md-space-6);
+        padding-top: var(--md-space-6);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .login-footer i {
+        color: #818cf8;
+        margin-right: var(--md-space-2);
+    }
+
+    .login-tips {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: var(--md-space-3);
+        justify-content: center;
+        margin-top: var(--md-space-3);
+    }
+
+    .tip-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: var(--md-space-2) var(--md-space-3);
+        background-color: rgba(99, 102, 241, 0.15);
+        color: #c7d2fe;
+        border-radius: var(--md-radius-full);
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--md-font-mono);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .login-box {
+            width: 90%;
+            max-width: 420px;
+        }
+
+        .login-card {
+            padding: var(--md-space-8);
+        }
+
+        .login-title {
+            font-size: 28px;
+        }
+
+        .tip-chip {
+            font-size: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-card">
+            <!-- Login Header -->
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-industry"></i>
+                </div>
+                <h1 class="login-title">Smart Factory</h1>
+                <p class="login-subtitle">Equipment Management System</p>
+            </div>
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i>Username
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" name="username" class="md-input-login" placeholder="Enter your username" required autofocus>
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i>Password
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="password" name="password" class="md-input-login" placeholder="Enter your password" required>
+                        <i class="fas fa-lock input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="remember-forgot">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="#" class="forgot-link">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-button">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+
+            <!-- Login Tips -->
+            <div class="login-footer">
+                <p><i class="fas fa-info-circle"></i> Default Test Accounts</p>
+                <div class="login-tips">
+                    <span class="tip-chip">admin / admin123</span>
+                    <span class="tip-chip">maintenance1 / main123</span>
+                    <span class="tip-chip">operator1 / oper123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Material You input focus effects
+    document.querySelectorAll('.md-input-login').forEach(input => {
+        input.addEventListener('focus', function() {
+            const icon = this.nextElementSibling;
+            if (icon && icon.classList.contains('input-icon')) {
+                icon.style.color = '#818cf8';
+            }
+        });
+
+        input.addEventListener('blur', function() {
+            const icon = this.nextElementSibling;
+            if (icon && icon.classList.contains('input-icon')) {
+                icon.style.color = '#94a3b8';
+            }
+        });
+    });
+
+    // Auto-dismiss flash messages after 5 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,761 @@
+/* ========================================
+   Material You Design System
+   Dynamic Color · Playful Shapes · Elevation
+   ======================================== */
+
+/* ========================================
+   1. 管理员主题 - 深蓝紫色系 (Admin Theme)
+   ======================================== */
+[data-role="admin"] {
+    /* Primary Colors */
+    --md-primary: #6366f1;
+    --md-primary-container: #4f46e5;
+    --md-on-primary: #ffffff;
+    --md-on-primary-container: #e0e7ff;
+
+    /* Secondary Colors */
+    --md-secondary: #818cf8;
+    --md-secondary-container: #6366f1;
+    --md-on-secondary: #ffffff;
+    --md-on-secondary-container: #eef2ff;
+
+    /* Tertiary Colors */
+    --md-tertiary: #a78bfa;
+    --md-tertiary-container: #8b5cf6;
+    --md-on-tertiary: #ffffff;
+
+    /* Surface Colors */
+    --md-surface: #0f172a;
+    --md-surface-variant: #1e293b;
+    --md-surface-container: #1e293b;
+    --md-surface-container-high: #334155;
+    --md-surface-container-highest: #475569;
+    --md-on-surface: #f1f5f9;
+    --md-on-surface-variant: #cbd5e1;
+
+    /* Background */
+    --md-background: #020617;
+    --md-on-background: #f8fafc;
+
+    /* Accent Colors */
+    --md-accent-1: #3b82f6;
+    --md-accent-2: #8b5cf6;
+    --md-accent-3: #6366f1;
+}
+
+/* ========================================
+   2. 操作员主题 - 青绿色系 (Operator Theme)
+   ======================================== */
+[data-role="operator"] {
+    /* Primary Colors */
+    --md-primary: #14b8a6;
+    --md-primary-container: #0d9488;
+    --md-on-primary: #ffffff;
+    --md-on-primary-container: #ccfbf1;
+
+    /* Secondary Colors */
+    --md-secondary: #2dd4bf;
+    --md-secondary-container: #14b8a6;
+    --md-on-secondary: #ffffff;
+    --md-on-secondary-container: #f0fdfa;
+
+    /* Tertiary Colors */
+    --md-tertiary: #5eead4;
+    --md-tertiary-container: #2dd4bf;
+    --md-on-tertiary: #134e4a;
+
+    /* Surface Colors */
+    --md-surface: #0f1419;
+    --md-surface-variant: #1a2e2a;
+    --md-surface-container: #1a2e2a;
+    --md-surface-container-high: #2d4a44;
+    --md-surface-container-highest: #3d5a54;
+    --md-on-surface: #f0fdfa;
+    --md-on-surface-variant: #ccfbf1;
+
+    /* Background */
+    --md-background: #0a0f0d;
+    --md-on-background: #f0fdfa;
+
+    /* Accent Colors */
+    --md-accent-1: #10b981;
+    --md-accent-2: #14b8a6;
+    --md-accent-3: #06b6d4;
+}
+
+/* ========================================
+   3. 维修人员主题 - 橙红色系 (Maintenance Theme)
+   ======================================== */
+[data-role="maintenance"] {
+    /* Primary Colors */
+    --md-primary: #f97316;
+    --md-primary-container: #ea580c;
+    --md-on-primary: #ffffff;
+    --md-on-primary-container: #ffedd5;
+
+    /* Secondary Colors */
+    --md-secondary: #fb923c;
+    --md-secondary-container: #f97316;
+    --md-on-secondary: #ffffff;
+    --md-on-secondary-container: #fff7ed;
+
+    /* Tertiary Colors */
+    --md-tertiary: #fbbf24;
+    --md-tertiary-container: #f59e0b;
+    --md-on-tertiary: #78350f;
+
+    /* Surface Colors */
+    --md-surface: #1a0f0a;
+    --md-surface-variant: #2d1810;
+    --md-surface-container: #2d1810;
+    --md-surface-container-high: #4a2818;
+    --md-surface-container-highest: #5a3020;
+    --md-on-surface: #fff7ed;
+    --md-on-surface-variant: #fed7aa;
+
+    /* Background */
+    --md-background: #0f0805;
+    --md-on-background: #fff7ed;
+
+    /* Accent Colors */
+    --md-accent-1: #ef4444;
+    --md-accent-2: #f97316;
+    --md-accent-3: #f59e0b;
+}
+
+/* ========================================
+   4. 通用 Material You 变量
+   ======================================== */
+:root {
+    /* Border Radius - Playful Shapes */
+    --md-radius-none: 0px;
+    --md-radius-xs: 4px;
+    --md-radius-sm: 8px;
+    --md-radius-md: 12px;
+    --md-radius-lg: 16px;
+    --md-radius-xl: 20px;
+    --md-radius-2xl: 24px;
+    --md-radius-3xl: 28px;
+    --md-radius-full: 9999px;
+
+    /* Elevation Shadows */
+    --md-elevation-0: none;
+    --md-elevation-1: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+    --md-elevation-2: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+    --md-elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.15), 0 2px 3px 0 rgba(0, 0, 0, 0.3);
+    --md-elevation-5: 0 8px 12px 6px rgba(0, 0, 0, 0.15), 0 4px 4px 0 rgba(0, 0, 0, 0.3);
+
+    /* Spacing */
+    --md-space-1: 4px;
+    --md-space-2: 8px;
+    --md-space-3: 12px;
+    --md-space-4: 16px;
+    --md-space-5: 20px;
+    --md-space-6: 24px;
+    --md-space-8: 32px;
+    --md-space-10: 40px;
+    --md-space-12: 48px;
+
+    /* Transitions */
+    --md-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --md-transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --md-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Typography */
+    --md-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --md-font-mono: 'Fira Code', 'Consolas', monospace;
+}
+
+/* ========================================
+   5. 基础样式重置
+   ======================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--md-font-sans);
+    background-color: var(--md-background);
+    color: var(--md-on-background);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   6. Material You 卡片组件
+   ======================================== */
+.md-card {
+    background-color: var(--md-surface-container);
+    border-radius: var(--md-radius-xl);
+    padding: var(--md-space-6);
+    box-shadow: var(--md-elevation-2);
+    transition: all var(--md-transition-base);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.md-card:hover {
+    box-shadow: var(--md-elevation-3);
+    transform: translateY(-2px);
+}
+
+.md-card-elevated {
+    box-shadow: var(--md-elevation-3);
+}
+
+.md-card-filled {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+}
+
+.md-card-outlined {
+    background-color: transparent;
+    border: 2px solid var(--md-primary);
+}
+
+/* ========================================
+   7. Material You 按钮组件
+   ======================================== */
+.md-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-3) var(--md-space-6);
+    border-radius: var(--md-radius-full);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1;
+    border: none;
+    cursor: pointer;
+    transition: all var(--md-transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+}
+
+.md-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width var(--md-transition-base), height var(--md-transition-base);
+}
+
+.md-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.md-btn:active {
+    transform: scale(0.96);
+}
+
+/* Filled Button */
+.md-btn-filled {
+    background-color: var(--md-primary);
+    color: var(--md-on-primary);
+    box-shadow: var(--md-elevation-2);
+}
+
+.md-btn-filled:hover {
+    box-shadow: var(--md-elevation-3);
+    background-color: var(--md-primary-container);
+}
+
+/* Outlined Button */
+.md-btn-outlined {
+    background-color: transparent;
+    color: var(--md-primary);
+    border: 2px solid var(--md-primary);
+}
+
+.md-btn-outlined:hover {
+    background-color: rgba(var(--md-primary), 0.08);
+}
+
+/* Text Button */
+.md-btn-text {
+    background-color: transparent;
+    color: var(--md-primary);
+    padding: var(--md-space-2) var(--md-space-4);
+}
+
+.md-btn-text:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Tonal Button */
+.md-btn-tonal {
+    background-color: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+}
+
+.md-btn-tonal:hover {
+    box-shadow: var(--md-elevation-2);
+}
+
+/* Button Sizes */
+.md-btn-sm {
+    padding: var(--md-space-2) var(--md-space-4);
+    font-size: 12px;
+}
+
+.md-btn-lg {
+    padding: var(--md-space-4) var(--md-space-8);
+    font-size: 16px;
+}
+
+/* ========================================
+   8. Material You 输入框组件
+   ======================================== */
+.md-input-wrapper {
+    position: relative;
+    margin-bottom: var(--md-space-4);
+}
+
+.md-input {
+    width: 100%;
+    padding: var(--md-space-4);
+    padding-top: var(--md-space-5);
+    background-color: var(--md-surface-container);
+    border: 2px solid transparent;
+    border-radius: var(--md-radius-md);
+    color: var(--md-on-surface);
+    font-size: 16px;
+    font-family: var(--md-font-sans);
+    transition: all var(--md-transition-base);
+    outline: none;
+}
+
+.md-input:focus {
+    border-color: var(--md-primary);
+    box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+}
+
+.md-input-label {
+    position: absolute;
+    left: var(--md-space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--md-on-surface-variant);
+    font-size: 16px;
+    pointer-events: none;
+    transition: all var(--md-transition-base);
+}
+
+.md-input:focus + .md-input-label,
+.md-input:not(:placeholder-shown) + .md-input-label {
+    top: var(--md-space-2);
+    font-size: 12px;
+    color: var(--md-primary);
+    transform: translateY(0);
+}
+
+/* ========================================
+   9. Material You 芯片组件
+   ======================================== */
+.md-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-space-2);
+    padding: var(--md-space-2) var(--md-space-4);
+    background-color: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    border-radius: var(--md-radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all var(--md-transition-fast);
+}
+
+.md-chip:hover {
+    background-color: var(--md-surface-container-highest);
+}
+
+.md-chip-primary {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+}
+
+.md-chip-success {
+    background-color: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+}
+
+.md-chip-warning {
+    background-color: rgba(251, 146, 60, 0.2);
+    color: #fdba74;
+}
+
+.md-chip-danger {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+/* ========================================
+   10. Material You 统计卡片
+   ======================================== */
+.md-stat-card {
+    background: linear-gradient(135deg, var(--md-primary-container), var(--md-secondary-container));
+    border-radius: var(--md-radius-2xl);
+    padding: var(--md-space-6);
+    box-shadow: var(--md-elevation-3);
+    transition: all var(--md-transition-base);
+    position: relative;
+    overflow: hidden;
+}
+
+.md-stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.md-stat-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: var(--md-elevation-5);
+}
+
+.md-stat-icon {
+    width: 56px;
+    height: 56px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: var(--md-radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: var(--md-space-4);
+    backdrop-filter: blur(10px);
+}
+
+.md-stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--md-on-primary);
+    margin-bottom: var(--md-space-2);
+}
+
+.md-stat-label {
+    font-size: 14px;
+    color: var(--md-on-primary-container);
+    opacity: 0.9;
+}
+
+/* ========================================
+   11. Material You 导航栏
+   ======================================== */
+.md-navbar {
+    background-color: var(--md-surface-container);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: var(--md-space-4) var(--md-space-6);
+    box-shadow: var(--md-elevation-2);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(20px);
+}
+
+.md-nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-4);
+    border-radius: var(--md-radius-full);
+    color: var(--md-on-surface);
+    text-decoration: none;
+    transition: all var(--md-transition-fast);
+    font-weight: 500;
+}
+
+.md-nav-item:hover {
+    background-color: var(--md-surface-container-high);
+    color: var(--md-primary);
+}
+
+.md-nav-item.active {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+}
+
+/* ========================================
+   12. Material You 侧边栏
+   ======================================== */
+.md-sidebar {
+    background-color: var(--md-surface);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    padding: var(--md-space-6);
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    overflow-y: auto;
+    box-shadow: var(--md-elevation-2);
+}
+
+.md-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-3);
+    padding: var(--md-space-3) var(--md-space-4);
+    border-radius: var(--md-radius-lg);
+    color: var(--md-on-surface);
+    text-decoration: none;
+    transition: all var(--md-transition-fast);
+    margin-bottom: var(--md-space-2);
+    font-weight: 500;
+}
+
+.md-sidebar-item:hover {
+    background-color: var(--md-surface-container-high);
+    transform: translateX(4px);
+}
+
+.md-sidebar-item.active {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+}
+
+.md-sidebar-item i {
+    font-size: 20px;
+    width: 24px;
+    text-align: center;
+}
+
+/* ========================================
+   13. Material You 表格
+   ======================================== */
+.md-table-container {
+    background-color: var(--md-surface-container);
+    border-radius: var(--md-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--md-elevation-2);
+}
+
+.md-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.md-table thead {
+    background-color: var(--md-surface-container-high);
+}
+
+.md-table th {
+    padding: var(--md-space-4);
+    text-align: left;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.md-table td {
+    padding: var(--md-space-4);
+    color: var(--md-on-surface-variant);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.md-table tbody tr {
+    transition: background-color var(--md-transition-fast);
+}
+
+.md-table tbody tr:hover {
+    background-color: var(--md-surface-container-high);
+}
+
+/* ========================================
+   14. Material You 徽章
+   ======================================== */
+.md-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background-color: var(--md-primary);
+    color: var(--md-on-primary);
+    border-radius: var(--md-radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.md-badge-dot {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/* ========================================
+   15. Material You 进度条
+   ======================================== */
+.md-progress {
+    width: 100%;
+    height: 8px;
+    background-color: var(--md-surface-container-high);
+    border-radius: var(--md-radius-full);
+    overflow: hidden;
+}
+
+.md-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--md-primary), var(--md-secondary));
+    border-radius: var(--md-radius-full);
+    transition: width var(--md-transition-slow);
+}
+
+/* ========================================
+   16. Material You 对话框
+   ======================================== */
+.md-dialog {
+    background-color: var(--md-surface-container);
+    border-radius: var(--md-radius-3xl);
+    padding: var(--md-space-8);
+    box-shadow: var(--md-elevation-5);
+    max-width: 560px;
+    width: 90%;
+}
+
+.md-dialog-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--md-on-surface);
+    margin-bottom: var(--md-space-4);
+}
+
+.md-dialog-content {
+    color: var(--md-on-surface-variant);
+    margin-bottom: var(--md-space-6);
+    line-height: 1.6;
+}
+
+.md-dialog-actions {
+    display: flex;
+    gap: var(--md-space-3);
+    justify-content: flex-end;
+}
+
+/* ========================================
+   17. Material You 工具提示
+   ======================================== */
+.md-tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.md-tooltip-text {
+    visibility: hidden;
+    background-color: var(--md-surface-container-highest);
+    color: var(--md-on-surface);
+    text-align: center;
+    padding: var(--md-space-2) var(--md-space-3);
+    border-radius: var(--md-radius-sm);
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity var(--md-transition-fast);
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: var(--md-elevation-3);
+}
+
+.md-tooltip:hover .md-tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ========================================
+   18. Material You 分隔线
+   ======================================== */
+.md-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    margin: var(--md-space-6) 0;
+}
+
+/* ========================================
+   19. Material You 加载动画
+   ======================================== */
+.md-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--md-surface-container-high);
+    border-top-color: var(--md-primary);
+    border-radius: 50%;
+    animation: md-spin 0.8s linear infinite;
+}
+
+@keyframes md-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   20. 响应式设计
+   ======================================== */
+@media (max-width: 768px) {
+    .md-sidebar {
+        transform: translateX(-100%);
+        transition: transform var(--md-transition-base);
+    }
+
+    .md-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .md-card {
+        padding: var(--md-space-4);
+    }
+
+    .md-stat-card {
+        padding: var(--md-space-4);
+    }
+}
+
+/* ========================================
+   21. 实用工具类
+   ======================================== */
+.md-text-primary { color: var(--md-primary); }
+.md-text-secondary { color: var(--md-secondary); }
+.md-text-on-surface { color: var(--md-on-surface); }
+.md-text-on-surface-variant { color: var(--md-on-surface-variant); }
+
+.md-bg-primary { background-color: var(--md-primary); }
+.md-bg-surface { background-color: var(--md-surface); }
+.md-bg-surface-container { background-color: var(--md-surface-container); }
+
+.md-shadow-1 { box-shadow: var(--md-elevation-1); }
+.md-shadow-2 { box-shadow: var(--md-elevation-2); }
+.md-shadow-3 { box-shadow: var(--md-elevation-3); }
+.md-shadow-4 { box-shadow: var(--md-elevation-4); }
+.md-shadow-5 { box-shadow: var(--md-elevation-5); }
+
+.md-rounded-sm { border-radius: var(--md-radius-sm); }
+.md-rounded-md { border-radius: var(--md-radius-md); }
+.md-rounded-lg { border-radius: var(--md-radius-lg); }
+.md-rounded-xl { border-radius: var(--md-radius-xl); }
+.md-rounded-2xl { border-radius: var(--md-radius-2xl); }
+.md-rounded-full { border-radius: var(--md-radius-full); }

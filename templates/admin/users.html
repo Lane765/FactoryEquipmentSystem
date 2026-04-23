@@ -1,0 +1,660 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    /* Material You User Management */
+    .user-management {
+        width: 100%;
+    }
+
+    /* Page Header */
+    .user-page-header {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .user-page-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--md-on-surface);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+        margin-bottom: var(--md-space-2);
+    }
+
+    .user-page-title i {
+        color: var(--md-primary);
+        font-size: 36px;
+    }
+
+    .user-page-subtitle {
+        color: var(--md-on-surface-variant);
+        font-size: 15px;
+        margin-left: 48px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        background-color: var(--md-surface-container);
+        padding: var(--md-space-6);
+        border-radius: var(--md-radius-2xl);
+        box-shadow: var(--md-elevation-2);
+        margin-bottom: var(--md-space-6);
+        display: flex;
+        gap: var(--md-space-5);
+        align-items: center;
+        flex-wrap: wrap;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--md-space-2);
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .filter-label i {
+        color: var(--md-primary);
+    }
+
+    .filter-select {
+        padding: var(--md-space-3) var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 14px;
+        font-weight: 600;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+        cursor: pointer;
+        min-width: 160px;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    .filter-actions {
+        margin-left: auto;
+    }
+
+    .create-user-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3) var(--md-space-6);
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        border: none;
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .create-user-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width var(--md-transition-base), height var(--md-transition-base);
+    }
+
+    .create-user-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    .create-user-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    /* User Table Container */
+    .user-table-container {
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-2xl);
+        overflow: hidden;
+        box-shadow: var(--md-elevation-2);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .user-table-wrapper {
+        overflow-x: auto;
+    }
+
+    /* Material You Table */
+    .user-table {
+        width: 100%;
+        min-width: 1200px;
+        border-collapse: collapse;
+    }
+
+    .user-table thead {
+        background-color: var(--md-surface-container-high);
+    }
+
+    .user-table th {
+        padding: var(--md-space-4);
+        text-align: left;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        white-space: nowrap;
+    }
+
+    .user-table td {
+        padding: var(--md-space-4);
+        color: var(--md-on-surface-variant);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 14px;
+    }
+
+    .user-table tbody tr {
+        transition: background-color var(--md-transition-fast);
+    }
+
+    .user-table tbody tr:hover {
+        background-color: var(--md-surface-container-high);
+    }
+
+    .user-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* User ID */
+    .user-id {
+        font-weight: 700;
+        color: var(--md-primary);
+        font-family: var(--md-font-mono);
+    }
+
+    /* Username */
+    .username {
+        font-weight: 700;
+        color: var(--md-on-surface);
+    }
+
+    /* Role Badge */
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-2) var(--md-space-4);
+        border-radius: var(--md-radius-full);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .role-badge.admin {
+        background: linear-gradient(135deg, #6366f1, #818cf8);
+        color: white;
+        box-shadow: var(--md-elevation-1);
+    }
+
+    .role-badge.maintenance {
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        color: white;
+        box-shadow: var(--md-elevation-1);
+    }
+
+    .role-badge.operator {
+        background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+        color: white;
+        box-shadow: var(--md-elevation-1);
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-2) var(--md-space-4);
+        border-radius: var(--md-radius-full);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.active {
+        background-color: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-badge.inactive {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Contact Info */
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: var(--md-space-1);
+        font-size: 13px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .contact-item i {
+        color: var(--md-primary);
+        font-size: 12px;
+    }
+
+    /* Action Buttons */
+    .action-btns {
+        display: flex;
+        gap: var(--md-space-2);
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        padding: var(--md-space-2) var(--md-space-3);
+        background-color: var(--md-surface-container-high);
+        color: var(--md-on-surface);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: var(--md-radius-md);
+        font-size: 14px;
+        text-decoration: none;
+        transition: all var(--md-transition-fast);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        cursor: pointer;
+    }
+
+    .action-btn:hover {
+        transform: scale(1.1);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .action-btn.edit:hover {
+        background-color: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .action-btn.toggle:hover {
+        background-color: rgba(251, 146, 60, 0.2);
+        color: #fdba74;
+        border-color: rgba(251, 146, 60, 0.3);
+    }
+
+    .action-btn.delete:hover {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: var(--md-space-12) var(--md-space-6);
+        color: var(--md-on-surface-variant);
+    }
+
+    .empty-state-icon {
+        font-size: 64px;
+        color: var(--md-primary);
+        opacity: 0.3;
+        margin-bottom: var(--md-space-4);
+    }
+
+    .empty-state-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-2);
+    }
+
+    .empty-state-description {
+        font-size: 14px;
+        color: var(--md-on-surface-variant);
+    }
+
+    /* Pagination */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-6);
+        background-color: var(--md-surface-container);
+    }
+
+    .pagination-btn {
+        padding: var(--md-space-2) var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        color: var(--md-on-surface);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: var(--md-radius-md);
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all var(--md-transition-fast);
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .pagination-btn:hover:not(.disabled) {
+        background-color: var(--md-primary-container);
+        color: var(--md-on-primary-container);
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .pagination-btn.active {
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .pagination-btn.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .user-page-title {
+            font-size: 24px;
+        }
+
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-actions {
+            margin-left: 0;
+        }
+
+        .create-user-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-management">
+    <!-- Page Header -->
+    <div class="user-page-header">
+        <h1 class="user-page-title">
+            <i class="fas fa-users-cog"></i>
+            User Management
+        </h1>
+        <p class="user-page-subtitle">Manage system users and permissions</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label class="filter-label">
+                <i class="fas fa-filter"></i> Role Filter
+            </label>
+            <select id="roleFilter" class="filter-select" onchange="applyFilter()">
+                <option value="">All Roles</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="maintenance" {% if role_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                <option value="operator" {% if role_filter == 'operator' %}selected{% endif %}>Operator</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">
+                <i class="fas fa-toggle-on"></i> Status Filter
+            </label>
+            <select id="statusFilter" class="filter-select" onchange="applyFilter()">
+                <option value="">All Status</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <a href="{{ url_for('admin.create_user') }}" class="create-user-btn">
+                <i class="fas fa-plus"></i> Create User
+            </a>
+        </div>
+    </div>
+
+    <!-- User Table -->
+    <div class="user-table-container">
+        <div class="user-table-wrapper">
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users.items %}
+                    <tr id="user-{{ user.id }}">
+                        <td>
+                            <span class="user-id">{{ user.id }}</span>
+                        </td>
+                        <td>
+                            <span class="username">{{ user.username }}</span>
+                        </td>
+                        <td>{{ user.real_name or '-' }}</td>
+                        <td>
+                            <span class="role-badge {{ user.role }}">
+                                {% if user.role == 'admin' %}Admin
+                                {% elif user.role == 'maintenance' %}Maintenance
+                                {% elif user.role == 'operator' %}Operator
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>{{ user.department or '-' }}</td>
+                        <td>
+                            <div class="contact-info">
+                                {% if user.phone %}
+                                    <div class="contact-item">
+                                        <i class="fas fa-phone"></i>
+                                        <span>{{ user.phone }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if user.email %}
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <span>{{ user.email }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if not user.phone and not user.email %}
+                                    <span>-</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge {% if user.is_active %}active{% else %}inactive{% endif %}">
+                                {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ user.created_at | datetime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{{ url_for('admin.edit_user', user_id=user.id) }}"
+                                   class="action-btn edit" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="action-btn toggle"
+                                        onclick="toggleUser({{ user.id }})"
+                                        title="{% if user.is_active %}Deactivate{% else %}Activate{% endif %} User">
+                                    <i class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                </button>
+                                <button class="action-btn delete"
+                                        onclick="deleteUser({{ user.id }}, '{{ user.username }}')"
+                                        title="Delete User">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <div class="empty-state-title">No Users Found</div>
+                                <div class="empty-state-description">
+                                    There are no users matching your filter criteria
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if users.pages > 1 %}
+        <div class="pagination-container">
+            {% if users.has_prev %}
+                <a href="{{ url_for('admin.users', page=users.prev_num, role=role_filter or None, status=status_filter or None) }}" class="pagination-btn">
+                    <i class="fas fa-chevron-left"></i> Prev
+                </a>
+            {% else %}
+                <span class="pagination-btn disabled">
+                    <i class="fas fa-chevron-left"></i> Prev
+                </span>
+            {% endif %}
+
+            {% for page_num in users.iter_pages() %}
+                {% if page_num %}
+                    <a href="{{ url_for('admin.users', page=page_num, role=role_filter or None, status=status_filter or None) }}"
+                       class="pagination-btn {% if page_num == users.page %}active{% endif %}">
+                        {{ page_num }}
+                    </a>
+                {% else %}
+                    <span class="pagination-btn disabled">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if users.has_next %}
+                <a href="{{ url_for('admin.users', page=users.next_num, role=role_filter or None, status=status_filter or None) }}" class="pagination-btn">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% else %}
+                <span class="pagination-btn disabled">
+                    Next <i class="fas fa-chevron-right"></i>
+                </span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function applyFilter() {
+        const role = document.getElementById('roleFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        const params = new URLSearchParams();
+        if (role) params.set('role', role);
+        if (status) params.set('status', status);
+        const baseUrl = '{{ url_for("admin.users") }}';
+        const query = params.toString();
+        window.location.href = query ? `${baseUrl}?${query}` : baseUrl;
+    }
+
+    function toggleUser(userId) {
+        if (!confirm('Are you sure you want to change this user\'s status?')) return;
+
+        fetch(`/admin/users/${userId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            alert('Operation failed: ' + error);
+        });
+    }
+
+    function deleteUser(userId, userName) {
+        if (!confirm(`Are you sure you want to delete user ${userName}? This action cannot be undone!`)) return;
+        
+        fetch(`/admin/users/${userId}/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            alert('Operation failed: ' + error);
+        });
+    }
+</script>
+{% endblock %}

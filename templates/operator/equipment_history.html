@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment History - Operator{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-history"></i> Equipment History
+                </h2>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm" id="equipmentFilter" style="width: auto;">
+                        <option value="">All Equipment</option>
+                        {% for eq in equipment_list %}
+                        <option value="{{ eq.id }}" {% if request.args.get('equipment_id') == eq.id|string %}selected{% endif %}>
+                            {{ eq.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <select class="form-select form-select-sm" id="typeFilter" style="width: auto;">
+                        <option value="">All Events</option>
+                        <option value="maintenance" {% if request.args.get('type') == 'maintenance' %}selected{% endif %}>
+                            Maintenance
+                        </option>
+                        <option value="anomaly" {% if request.args.get('type') == 'anomaly' %}selected{% endif %}>
+                            Anomalies
+                        </option>
+                        <option value="parameter" {% if request.args.get('type') == 'parameter' %}selected{% endif %}>
+                            Parameter Alerts
+                        </option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i> Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="panel-wood">
+                {% if history_items %}
+                <div class="timeline-container">
+                    {% for item in history_items %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker timeline-{{ item.type }}">
+                            <i class="fas fa-{% if item.type == 'maintenance' %}wrench{% elif item.type == 'anomaly' %}exclamation-triangle{% else %}chart-line{% endif %}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="timeline-title mb-1">
+                                        {% if item.type == 'maintenance' %}
+                                            <i class="fas fa-wrench text-info me-2"></i> Maintenance Activity
+                                        {% elif item.type == 'anomaly' %}
+                                            <i class="fas fa-exclamation-triangle text-warning me-2"></i> Anomaly Reported
+                                        {% elif item.type == 'parameter' %}
+                                            <i class="fas fa-chart-line text-danger me-2"></i> Parameter Alert
+                                        {% endif %}
+                                    </h6>
+                                    <p class="timeline-equipment mb-1">
+                                        <strong>{{ item.equipment_name }}</strong> ({{ item.equipment_code }})
+                                    </p>
+                                </div>
+                                <small class="text-secondary">{{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+
+                            <div class="timeline-body">
+                                {% if item.type == 'maintenance' %}
+                                    <p class="mb-2">{{ item.description }}</p>
+                                    {% if item.technician %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i> Technician: {{ item.technician }}
+                                        </small>
+                                    {% endif %}
+                                {% elif item.type == 'anomaly' %}
+                                    <p class="mb-2">{{ item.description }}</p>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <span class="badge badge-{{ item.severity }}">
+                                            {{ item.severity|title }} Severity
+                                        </span>
+                                        <span class="badge badge-{{ item.status }}">
+                                            {{ item.status|title }}
+                                        </span>
+                                    </div>
+                                    {% if item.reported_by %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i> Reported by: {{ item.reported_by }}
+                                        </small>
+                                    {% endif %}
+                                {% elif item.type == 'parameter' %}
+                                    <p class="mb-2">{{ item.parameter_name }}: {{ item.parameter_value }} {{ item.unit }}</p>
+                                    <p class="mb-2 text-warning">{{ item.alert_message }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                            <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('operator.equipment_history', page=pagination.prev_num, equipment_id=request.args.get('equipment_id'), type=request.args.get('type')) }}{% else %}#{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        {% for page_num in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('operator.equipment_history', page=page_num, equipment_id=request.args.get('equipment_id'), type=request.args.get('type')) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                            <a class="page-link" href="{% if pagination.has_next %}{{ url_for('operator.equipment_history', page=pagination.next_num, equipment_id=request.args.get('equipment_id'), type=request.args.get('type')) }}{% else %}#{% endif %}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No History Found</h4>
+                    <p class="text-muted">
+                        {% if request.args.get('equipment_id') or request.args.get('type') %}
+                            No history found for the selected filters.
+                        {% else %}
+                            No equipment history available yet.
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline-container {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline-container::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--md-outline-variant);
+}
+
+.timeline-item {
+    position: relative;
+    padding-left: 70px;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    z-index: 1;
+}
+
+.timeline-maintenance {
+    background: var(--md-primary);
+}
+
+.timeline-anomaly {
+    background: var(--md-tertiary);
+}
+
+.timeline-parameter {
+    background: var(--md-secondary);
+}
+
+.timeline-content {
+    background: var(--md-surface-container-low);
+    border-radius: 8px;
+    padding: 15px;
+    border: 1px solid var(--md-outline-variant);
+}
+
+.timeline-title {
+    color: var(--md-on-surface);
+    font-weight: 600;
+}
+
+.timeline-equipment {
+    color: var(--md-on-surface-variant);
+    font-size: 0.9rem;
+}
+
+.timeline-body {
+    color: var(--md-on-surface);
+    font-size: 0.9rem;
+}
+
+.badge-low {
+    background-color: var(--md-tertiary);
+    color: white;
+}
+
+.badge-medium {
+    background-color: var(--md-secondary);
+    color: white;
+}
+
+.badge-high {
+    background-color: var(--md-error);
+    color: white;
+}
+
+.badge-critical {
+    background-color: var(--md-error-container);
+    color: var(--md-on-error-container);
+}
+
+.badge-pending {
+    background-color: var(--md-secondary);
+    color: white;
+}
+
+.badge-processing {
+    background-color: var(--md-primary);
+    color: white;
+}
+
+.badge-resolved {
+    background-color: var(--md-primary);
+    color: white;
+}
+
+.badge-closed {
+    background-color: var(--md-surface-variant);
+    color: var(--md-on-surface-variant);
+}
+
+@media (max-width: 768px) {
+    .timeline-container::before {
+        left: 15px;
+    }
+
+    .timeline-item {
+        padding-left: 40px;
+    }
+
+    .timeline-marker {
+        left: 5px;
+    }
+}
+</style>
+
+<script>
+function applyFilters() {
+    const equipmentId = document.getElementById('equipmentFilter').value;
+    const type = document.getElementById('typeFilter').value;
+
+    const params = new URLSearchParams();
+    if (equipmentId) params.append('equipment_id', equipmentId);
+    if (type) params.append('type', type);
+
+    window.location.href = "{{ url_for('operator.equipment_history') }}?" + params.toString();
+}
+</script>
+{% endblock %}

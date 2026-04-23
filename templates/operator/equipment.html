@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}My Equipment - Operator{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-industry"></i> My Equipment
+                </h2>
+                <button class="btn btn-metal" onclick="refreshData()">
+                    <i class="fas fa-sync-alt" id="refresh-icon"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="refresh-error" class="error-banner" style="display:none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="refresh-error-text"></span>
+    </div>
+
+    {% if equipment_list %}
+    <div class="row" id="equipment-grid">
+        {% for equipment in equipment_list %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="panel-wood equipment-card" data-equipment-id="{{ equipment.id }}">
+                <div class="card-header d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog"></i> {{ equipment.name }}
+                    </h5>
+                    <span class="badge badge-status badge-{{ equipment.status }}">
+                        {% if equipment.status == 'normal' %}
+                            <i class="fas fa-check-circle"></i> Normal
+                        {% elif equipment.status == 'warning' %}
+                            <i class="fas fa-exclamation-triangle"></i> Warning
+                        {% elif equipment.status == 'fault' %}
+                            <i class="fas fa-times-circle"></i> Fault
+                        {% elif equipment.status == 'maintenance' %}
+                            <i class="fas fa-wrench"></i> Maintenance
+                        {% elif equipment.status == 'stopped' %}
+                            <i class="fas fa-stop-circle"></i> Stopped
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="equipment-info mb-3">
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-tag"></i> Code:</span>
+                        <span class="info-value">{{ equipment.code }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-layer-group"></i> Type:</span>
+                        <span class="info-value">{{ equipment.equipment_type }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-map-marker-alt"></i> Location:</span>
+                        <span class="info-value">{{ equipment.location or 'Unassigned' }}</span>
+                    </div>
+                </div>
+
+                <div class="parameters-section">
+                    <h6 class="parameters-title">
+                        <i class="fas fa-chart-line"></i> Real-time Params
+                    </h6>
+                    <div class="parameters-grid">
+                        <div class="parameter-item">
+                            <div class="parameter-icon temperature">
+                                <i class="fas fa-thermometer-half"></i>
+                            </div>
+                            <div class="parameter-info">
+                                <span class="parameter-label">Temp</span>
+                                <span class="parameter-value" data-param="temperature">
+                                    {{ equipment.latest_data.temperature|default('--') }}°C
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="parameter-item">
+                            <div class="parameter-icon vibration">
+                                <i class="fas fa-wave-square"></i>
+                            </div>
+                            <div class="parameter-info">
+                                <span class="parameter-label">Vibration</span>
+                                <span class="parameter-value" data-param="vibration">
+                                    {{ equipment.latest_data.vibration|default('--') }} mm/s
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="parameter-item">
+                            <div class="parameter-icon speed">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="parameter-info">
+                                <span class="parameter-label">Speed</span>
+                                <span class="parameter-value" data-param="speed">
+                                    {{ equipment.latest_data.speed|default('--') }} rpm
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="parameter-item">
+                            <div class="parameter-icon current">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="parameter-info">
+                                <span class="parameter-label">Current</span>
+                                <span class="parameter-value" data-param="current">
+                                    {{ equipment.latest_data.current|default('--') }} A
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="parameter-item">
+                            <div class="parameter-icon voltage">
+                                <i class="fas fa-plug"></i>
+                            </div>
+                            <div class="parameter-info">
+                                <span class="parameter-label">Voltage</span>
+                                <span class="parameter-value" data-param="voltage">
+                                    {{ equipment.latest_data.voltage|default('--') }} V
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-clock"></i>
+                        Last Updated: <span class="last-update">{{ equipment.latest_data.timestamp|default('No Data') }}</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="panel-wood text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Equipment Assigned</h4>
+                <p class="text-muted">You have not been assigned any equipment. Please contact administrator.</p>
+                <a href="{{ url_for('forum.index') }}" class="btn btn-metal mt-3">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.equipment-card {
+    height: 100%;
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.equipment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.card-header h5 {
+    color: var(--md-on-surface);
+    font-weight: bold;
+}
+
+.badge-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.badge-normal {
+    background: linear-gradient(135deg, #52c41a, #73d13d);
+    color: white;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #faad14, #ffc53d);
+    color: white;
+}
+
+.badge-fault {
+    background: linear-gradient(135deg, #f5222d, #ff4d4f);
+    color: white;
+}
+
+.badge-maintenance {
+    background: linear-gradient(135deg, #1890ff, #40a9ff);
+    color: white;
+}
+
+.badge-stopped {
+    background: linear-gradient(135deg, #8c8c8c, #bfbfbf);
+    color: white;
+}
+
+.equipment-info {
+    border-top: 2px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    padding: 15px 0;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.info-label {
+    color: var(--md-on-surface-variant);
+    font-weight: 500;
+}
+
+.info-value {
+    color: var(--md-on-surface);
+    font-weight: bold;
+}
+
+.parameters-section {
+    margin-top: 15px;
+}
+
+.parameters-title {
+    color: var(--md-on-surface);
+    font-weight: bold;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.parameters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.parameter-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.parameter-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.parameter-icon.temperature {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+}
+
+.parameter-icon.vibration {
+    background: linear-gradient(135deg, #4ecdc4, #44a08d);
+}
+
+.parameter-icon.speed {
+    background: linear-gradient(135deg, #95e1d3, #38ada9);
+}
+
+.parameter-icon.current {
+    background: linear-gradient(135deg, #feca57, #ff9ff3);
+}
+
+.parameter-icon.voltage {
+    background: linear-gradient(135deg, #48dbfb, #0abde3);
+}
+
+.parameter-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.parameter-label {
+    font-size: 0.75rem;
+    color: var(--md-on-surface-variant);
+    margin-bottom: 2px;
+}
+
+.parameter-value {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--md-on-surface);
+}
+
+.card-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding-top: 10px;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.spinning {
+    animation: spin 1s linear infinite;
+}
+
+.error-banner {
+    background: linear-gradient(135deg, #ffe3e3, #ffd6d6);
+    color: #c0392b;
+    border: 2px solid #e74c3c;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+</style>
+
+<script>
+// Auto refresh interval (30 seconds)
+const AUTO_REFRESH_INTERVAL = 30000;
+let refreshTimer = null;
+
+// Start auto refresh when page is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    startAutoRefresh();
+});
+
+// Start auto refresh
+function startAutoRefresh() {
+    refreshTimer = setInterval(refreshData, AUTO_REFRESH_INTERVAL);
+}
+
+// Stop auto refresh
+function stopAutoRefresh() {
+    if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+    }
+}
+
+// Refresh data
+function refreshData() {
+    const refreshIcon = document.getElementById('refresh-icon');
+    refreshIcon.classList.add('spinning');
+
+    fetch('{{ url_for("operator.equipment") }}?ajax=1')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                hideRefreshError();
+                updateEquipmentData(data.equipment);
+            } else {
+                showRefreshError(data.message || 'Server Error');
+            }
+        })
+        .catch(error => {
+            showRefreshError('Network error or server unavailable');
+        })
+        .finally(() => {
+            refreshIcon.classList.remove('spinning');
+        });
+}
+
+// Update equipment data
+function updateEquipmentData(equipmentList) {
+    equipmentList.forEach(equipment => {
+        const card = document.querySelector(`[data-equipment-id="${equipment.id}"]`);
+        if (!card) return;
+
+        // Update status badge
+        const statusBadge = card.querySelector('.badge-status');
+        if (statusBadge) {
+            updateStatusBadge(statusBadge, equipment.status);
+        }
+
+        // Update parameter values
+        if (equipment.latest_data) {
+            const params = ['temperature', 'vibration', 'speed', 'current', 'voltage'];
+            params.forEach(param => {
+                const element = card.querySelector(`[data-param="${param}"]`);
+                if (element && equipment.latest_data[param] !== undefined) {
+                    let value = equipment.latest_data[param];
+                    let unit = '';
+
+                    switch(param) {
+                        case 'temperature': unit = '°C'; break;
+                        case 'vibration': unit = ' mm/s'; break;
+                        case 'speed': unit = ' rpm'; break;
+                        case 'current': unit = ' A'; break;
+                        case 'voltage': unit = ' V'; break;
+                    }
+
+                    element.textContent = value + unit;
+                }
+            });
+
+            // Update timestamp
+            const lastUpdate = card.querySelector('.last-update');
+            if (lastUpdate && equipment.latest_data.timestamp) {
+                lastUpdate.textContent = equipment.latest_data.timestamp;
+            }
+        }
+    });
+}
+
+// Update status badge
+function updateStatusBadge(badge, status) {
+    const statusConfig = {
+        'normal': { class: 'badge-normal', icon: 'fa-check-circle', text: 'Normal' },
+        'warning': { class: 'badge-warning', icon: 'fa-exclamation-triangle', text: 'Warning' },
+        'fault': { class: 'badge-fault', icon: 'fa-times-circle', text: 'Fault' },
+        'maintenance': { class: 'badge-maintenance', icon: 'fa-wrench', text: 'Maintenance' },
+        'stopped': { class: 'badge-stopped', icon: 'fa-stop-circle', text: 'Stopped' }
+    };
+
+    const config = statusConfig[status] || statusConfig['normal'];
+
+    // Remove all status classes
+    Object.values(statusConfig).forEach(s => badge.classList.remove(s.class));
+
+    // Add new status class
+    badge.classList.add(config.class);
+
+    // Update content
+    badge.innerHTML = `<i class="fas ${config.icon}"></i> ${config.text}`;
+}
+
+function showRefreshError(text) {
+    const banner = document.getElementById('refresh-error');
+    const span = document.getElementById('refresh-error-text');
+    span.textContent = text;
+    banner.style.display = 'block';
+}
+
+function hideRefreshError() {
+    const banner = document.getElementById('refresh-error');
+    banner.style.display = 'none';
+}
+
+// Stop auto refresh when page is unloaded
+window.addEventListener('beforeunload', function() {
+    stopAutoRefresh();
+});
+</script>
+{% endblock %}

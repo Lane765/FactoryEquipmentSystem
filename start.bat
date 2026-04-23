@@ -1,0 +1,61 @@
+@echo off
+chcp 65001
+echo ========================================
+echo 智能工厂设备管理系统 - 快速启动脚本
+echo ========================================
+echo.
+
+:: 检查Python是否安装
+python --version >nul 2>&1
+if %errorlevel% neq 0 (
+    echo [错误] 未检测到Python，请先安装Python 3.8或更高版本
+    pause
+    exit /b 1
+)
+
+echo [1/4] 检查虚拟环境...
+if not exist "venv" (
+    echo 虚拟环境不存在，正在创建...
+    python -m venv venv
+    echo 虚拟环境创建成功！
+)
+
+echo.
+echo [2/4] 激活虚拟环境...
+call venv\Scripts\activate.bat
+
+echo.
+echo [3/4] 检查依赖包...
+pip show flask >nul 2>&1
+if %errorlevel% neq 0 (
+    echo 依赖包未安装，正在安装...
+    pip install -r requirements.txt
+    echo 依赖包安装完成！
+)
+
+echo.
+echo [4/4] 检查数据库...
+if not exist "database\factory.db" (
+    echo 数据库不存在，正在初始化...
+    python database\init_db.py
+    echo.
+)
+
+echo.
+echo ========================================
+echo 启动系统...
+echo ========================================
+echo 访问地址: http://localhost:5011
+echo.
+echo 测试账号:
+echo   管理员: admin / admin123
+echo   维护员: maintenance1 / main123
+echo   操作员: operator1 / oper123
+echo.
+echo 按 Ctrl+C 停止服务器
+echo ========================================
+echo.
+
+python app.py
+
+pause

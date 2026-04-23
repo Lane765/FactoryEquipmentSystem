@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Operator Workspace - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-desktop"></i> Operator Workspace
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">My Equipment</span>
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ my_equipment|length }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Today's Ops</span>
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-hand-pointer"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ today_operations }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Pending Anomalies</span>
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ pending_anomalies }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Equipment Status</span>
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">Good</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Equipment -->
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-list"></i> Equipment Assigned to Me
+        </div>
+
+        {% if my_equipment %}
+        <div class="dashboard-grid">
+            {% for equipment in my_equipment %}
+            <div class="equipment-card {% if equipment.status == 'warning' %}warning{% elif equipment.status == 'fault' %}danger{% endif %}">
+                <div class="equipment-header">
+                    <div>
+                        <div class="equipment-name">{{ equipment.name }}</div>
+                        <div class="equipment-code">{{ equipment.code }}</div>
+                    </div>
+                    <span class="badge {% if equipment.status == 'normal' %}badge-success{% elif equipment.status == 'warning' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {{ equipment.status }}
+                    </span>
+                </div>
+                <div class="equipment-params">
+                    <div class="param-item">
+                        <div class="param-label">Workshop</div>
+                        <div class="param-value">{{ equipment.workshop }}</div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-label">Type</div>
+                        <div class="param-value">{{ equipment.category }}</div>
+                    </div>
+                </div>
+                <a class="btn-metal btn-metal-primary" style="width: 100%; margin-top: var(--spacing-md); text-align:center;" href="{{ url_for('operator.equipment') }}">
+                    <i class="fas fa-eye"></i> View Details
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-industry"></i></div>
+            <div class="empty-state-text">No Equipment Assigned</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Announcements -->
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-bullhorn"></i> Announcements
+        </div>
+
+        {% if announcements %}
+        <div class="announcements-list">
+            {% for announcement in announcements %}
+            <div class="announcement-item">
+                <div class="announcement-header">
+                    <span class="announcement-title">{{ announcement.title }}</span>
+                    <span class="announcement-date">{{ announcement.created_at.strftime('%m-%d') if announcement.created_at else '' }}</span>
+                </div>
+                <div class="announcement-content">
+                    {{ announcement.content }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="empty-state-text">No announcements</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-bolt"></i> Quick Actions
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+            <button class="btn-metal btn-metal-danger" style="width: 100%; padding: var(--spacing-lg);" onclick="location.href='{{ url_for('operator.report_anomaly') }}'">
+                <i class="fas fa-exclamation-triangle"></i><br>
+                <span style="margin-top: 8px; display: block;">Report Anomaly</span>
+            </button>
+            <a class="btn-metal btn-metal-primary" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('operator.sop') }}">
+                <i class="fas fa-book"></i><br>
+                <span style="margin-top: 8px; display: block;">View SOP</span>
+            </a>
+            <a class="btn-metal btn-metal-primary" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('operator.operations') }}">
+                <i class="fas fa-history"></i><br>
+                <span style="margin-top: 8px; display: block;">Operation Logs</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.announcements-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.announcement-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.announcement-item:last-child {
+    border-bottom: none;
+}
+
+.announcement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.announcement-title {
+    font-weight: 600;
+    color: var(--md-on-surface);
+    font-size: 0.95rem;
+}
+
+.announcement-date {
+    font-size: 0.85rem;
+    color: var(--md-on-surface-variant);
+    background: var(--md-surface-variant);
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.announcement-content {
+    color: var(--md-on-surface-variant);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* Scrollbar styling for announcements */
+.announcements-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.announcements-list::-webkit-scrollbar-track {
+    background: var(--md-surface-variant);
+    border-radius: 3px;
+}
+
+.announcements-list::-webkit-scrollbar-thumb {
+    background: var(--md-outline);
+    border-radius: 3px;
+}
+
+.announcements-list::-webkit-scrollbar-thumb:hover {
+    background: var(--md-on-surface-variant);
+}
+</style>
+{% endblock %}

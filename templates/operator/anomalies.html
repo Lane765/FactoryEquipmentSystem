@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Anomaly History - Operator{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-white">
+            <i class="fas fa-history text-primary me-2"></i>Anomaly Report History
+        </h2>
+        <a href="{{ url_for('operator.report_anomaly') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Report New Anomaly
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="text-white fw-bold">
+                    <i class="fas fa-filter text-secondary me-2"></i>Status:
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sm {% if current_status == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                            onclick="filterByStatus('all')">
+                        <i class="fas fa-list me-1"></i> All
+                        <span class="badge bg-white text-dark ms-1 rounded-pill">{{ status_counts.total or 0 }}</span>
+                    </button>
+                    <button class="btn btn-sm {% if current_status == 'pending' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                            onclick="filterByStatus('pending')">
+                        <i class="fas fa-clock me-1"></i> Pending
+                        <span class="badge bg-white text-dark ms-1 rounded-pill">{{ status_counts.pending or 0 }}</span>
+                    </button>
+                    <button class="btn btn-sm {% if current_status == 'processing' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                            onclick="filterByStatus('processing')">
+                        <i class="fas fa-cog me-1"></i> Processing
+                        <span class="badge bg-white text-dark ms-1 rounded-pill">{{ status_counts.processing or 0 }}</span>
+                    </button>
+                    <button class="btn btn-sm {% if current_status == 'resolved' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                            onclick="filterByStatus('resolved')">
+                        <i class="fas fa-check-circle me-1"></i> Resolved
+                        <span class="badge bg-white text-dark ms-1 rounded-pill">{{ status_counts.resolved or 0 }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anomaly Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            {% if anomalies.items %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 align-middle">
+                    <thead class="bg-dark text-uppercase text-secondary text-xs font-weight-bolder opacity-7">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Equipment</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Reported At</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for anomaly in anomalies.items %}
+                        <tr>
+                            <td class="ps-4"><span class="fw-bold">#{{ anomaly.id }}</span></td>
+                            <td>
+                                <div>
+                                    <div class="fw-bold text-white">{{ anomaly.equipment.name if anomaly.equipment else 'Unknown Equipment' }}</div>
+                                    <div class="small text-secondary">{{ anomaly.equipment.code if anomaly.equipment else '-' }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                                    {% if anomaly.anomaly_type == 'Abnormal Sound' %}
+                                        <i class="fas fa-volume-up me-1"></i> Abnormal Sound
+                                    {% elif anomaly.anomaly_type == 'Abnormal Temperature' %}
+                                        <i class="fas fa-thermometer-full me-1"></i> Abnormal Temperature
+                                    {% elif anomaly.anomaly_type == 'Abnormal Vibration' %}
+                                        <i class="fas fa-wave-square me-1"></i> Abnormal Vibration
+                                    {% elif anomaly.anomaly_type == 'Leakage' %}
+                                        <i class="fas fa-tint me-1"></i> Leakage
+                                    {% else %}
+                                        <i class="fas fa-exclamation me-1"></i> {{ anomaly.anomaly_type }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if anomaly.severity == 'low' %}
+                                    <span class="badge bg-info"><i class="fas fa-info-circle me-1"></i> Low</span>
+                                {% elif anomaly.severity == 'medium' %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i> Medium</span>
+                                {% elif anomaly.severity == 'high' %}
+                                    <span class="badge bg-orange" style="background-color: #fd7e14;"><i class="fas fa-exclamation-triangle me-1"></i> High</span>
+                                {% elif anomaly.severity == 'critical' %}
+                                    <span class="badge bg-danger"><i class="fas fa-radiation me-1"></i> Critical</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ anomaly.description }}">
+                                    {{ anomaly.description }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if anomaly.status == 'pending' %}
+                                    <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i> Pending</span>
+                                {% elif anomaly.status == 'processing' %}
+                                    <span class="badge bg-primary"><i class="fas fa-cog fa-spin me-1"></i> Processing</span>
+                                {% elif anomaly.status == 'resolved' %}
+                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="text-secondary">
+                                    {{ anomaly.reported_time.strftime('%Y-%m-%d') if anomaly.reported_time else '-' }}
+                                    <div class="small">{{ anomaly.reported_time.strftime('%H:%M:%S') if anomaly.reported_time else '' }}</div>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-info"
+                                        onclick="viewDetail({{ anomaly.id }})"
+                                        data-bs-toggle="tooltip"
+                                        title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if anomalies.pages > 1 %}
+            <div class="card-footer bg-transparent border-top border-secondary py-3">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item {% if not anomalies.has_prev %}disabled{% endif %}">
+                            <a class="page-link bg-dark border-secondary text-white" href="{% if anomalies.has_prev %}{{ url_for('operator.anomalies', page=anomalies.prev_num, status=current_status) }}{% else %}#{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        {% for page_num in anomalies.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == anomalies.page %}active{% endif %}">
+                                    <a class="page-link {% if page_num == anomalies.page %}bg-primary border-primary{% else %}bg-dark border-secondary text-white{% endif %}" href="{{ url_for('operator.anomalies', page=page_num, status=current_status) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link bg-dark border-secondary text-muted">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        <li class="page-item {% if not anomalies.has_next %}disabled{% endif %}">
+                            <a class="page-link bg-dark border-secondary text-white" href="{% if anomalies.has_next %}{{ url_for('operator.anomalies', page=anomalies.next_num, status=current_status) }}{% else %}#{% endif %}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-secondary mb-3 opacity-50"></i>
+                <h4 class="text-white">No Anomalies Found</h4>
+                <p class="text-secondary">
+                    {% if current_status != 'all' %}
+                        No anomalies found under current filter
+                    {% else %}
+                        You haven't reported any anomalies yet. Please report immediately if you find any equipment abnormalities.
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('operator.report_anomaly') }}" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus me-2"></i> Report Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-info-circle text-info me-2"></i>Anomaly Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <p class="text-secondary">Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+    function filterByStatus(status) {
+        window.location.href = "{{ url_for('operator.anomalies') }}?status=" + status;
+    }
+
+    function viewDetail(id) {
+        detailModal.show();
+        const content = document.getElementById('detailContent');
+        content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-3"></div><p class="text-secondary">Loading...</p></div>';
+
+        // Fetch anomaly details via AJAX
+        fetch(`/operator/anomaly_detail/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    content.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-info mb-3"><i class="fas fa-info-circle me-2"></i>Basic Information</h6>
+                                <table class="table table-dark table-sm">
+                                    <tr><td class="text-secondary">ID:</td><td>#${data.anomaly.id}</td></tr>
+                                    <tr><td class="text-secondary">Equipment:</td><td>${data.anomaly.equipment_name}</td></tr>
+                                    <tr><td class="text-secondary">Equipment ID:</td><td>${data.anomaly.equipment_id}</td></tr>
+                                    <tr><td class="text-secondary">Type:</td><td>${data.anomaly.anomaly_type}</td></tr>
+                                    <tr><td class="text-secondary">Severity:</td><td>${getSeverityBadge(data.anomaly.severity)}</td></tr>
+                                    <tr><td class="text-secondary">Status:</td><td>${getStatusBadge(data.anomaly.status)}</td></tr>
+                                    <tr><td class="text-secondary">Reported:</td><td>${data.anomaly.reported_at}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-info mb-3"><i class="fas fa-file-alt me-2"></i>Description</h6>
+                                <div class="bg-secondary bg-opacity-25 p-3 rounded">
+                                    <p class="text-white mb-2">${data.anomaly.description}</p>
+                                    <small class="text-secondary">Reported by: ${data.anomaly.operator_name}</small>
+                                </div>
+                                ${data.anomaly.notes ? `
+                                <h6 class="text-info mt-4 mb-3"><i class="fas fa-sticky-note me-2"></i>Maintenance Notes</h6>
+                                <div class="bg-secondary bg-opacity-25 p-3 rounded">
+                                    <p class="text-white mb-2">${data.anomaly.notes}</p>
+                                    <small class="text-secondary">Last updated: ${data.anomaly.updated_at || 'N/A'}</small>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = '<div class="text-center py-5 text-danger">Failed to load details: ' + data.message + '</div>';
+                }
+            })
+            .catch(error => {
+                content.innerHTML = '<div class="text-center py-5 text-danger">Failed to load details. Please try again.</div>';
+            });
+    }
+
+    function getSeverityBadge(severity) {
+        const badges = {
+            'low': '<span class="badge bg-info"><i class="fas fa-info-circle me-1"></i> Low</span>',
+            'medium': '<span class="badge bg-warning text-dark"><i class="fas fa-exclamation-circle me-1"></i> Medium</span>',
+            'high': '<span class="badge bg-orange" style="background-color: #fd7e14;"><i class="fas fa-exclamation-triangle me-1"></i> High</span>',
+            'critical': '<span class="badge bg-danger"><i class="fas fa-radiation me-1"></i> Critical</span>'
+        };
+        return badges[severity] || severity;
+    }
+
+    function getStatusBadge(status) {
+        const badges = {
+            'pending': '<span class="badge bg-secondary"><i class="fas fa-clock me-1"></i> Pending</span>',
+            'processing': '<span class="badge bg-primary"><i class="fas fa-cog fa-spin me-1"></i> Processing</span>',
+            'resolved': '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Resolved</span>'
+        };
+        return badges[status] || status;
+    }
+</script>
+{% endblock %}

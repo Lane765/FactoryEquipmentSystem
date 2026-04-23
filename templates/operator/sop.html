@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+
+{% block title %}SOP Guidelines - Operator{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-book"></i> SOP Guidelines
+                </h2>
+                <p class="text-muted mb-0">Standard Operating Procedures - Ensure safe and efficient equipment operation</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safety Alerts -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="panel-wood safety-alert">
+                <div class="alert-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Safety First</h4>
+                </div>
+                <div class="alert-content">
+                    <div class="row">
+                        {% if safety_articles %}
+                            {% for article in safety_articles[:3] %}
+                            <div class="col-md-4 mb-3">
+                                <div class="safety-card">
+                                    <div class="safety-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <h6>{{ article.title }}</h6>
+                                    <p>{{ article.summary or article.content[:80] }}...</p>
+                                    <a href="{{ url_for('knowledge.article', article_id=article.id) }}" class="btn btn-sm btn-outline-danger">
+                                        View Details <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="col-12 text-center">
+                            <i class="fas fa-info-circle text-muted"></i>
+                            <p class="text-muted mb-0">No safety alerts</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- SOP Article List -->
+        <div class="col-lg-8 mb-4">
+            <div class="panel-wood">
+                <div class="section-header">
+                    <h4>
+                        <i class="fas fa-list-alt"></i> SOP Documents
+                    </h4>
+                </div>
+
+                {% if sop_articles %}
+                <div class="sop-list">
+                    {% for article in sop_articles %}
+                    <div class="sop-item">
+                        <div class="sop-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="sop-content">
+                            <h5>
+                                <a href="{{ url_for('knowledge.article', article_id=article.id) }}">
+                                    {{ article.title }}
+                                </a>
+                            </h5>
+                            <p class="sop-summary">
+                                {{ article.summary or article.content[:120] }}...
+                            </p>
+                            <div class="sop-meta">
+                                <span class="meta-item">
+                                    <i class="fas fa-user"></i> {{ article.author.username }}
+                                </span>
+                                <span class="meta-item">
+                                    <i class="fas fa-clock"></i> {{ article.created_at.strftime('%Y-%m-%d') }}
+                                </span>
+                                <span class="meta-item">
+                                    <i class="fas fa-eye"></i> {{ article.views or 0 }} Views
+                                </span>
+                                {% if article.tags %}
+                                <span class="meta-item">
+                                    <i class="fas fa-tags"></i>
+                                    {% for tag in article.tags.split(',')[:2] %}
+                                        <span class="tag-badge">{{ tag.strip() }}</span>
+                                    {% endfor %}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="sop-action">
+                            <a href="{{ url_for('knowledge.article', article_id=article.id) }}" class="btn btn-metal btn-sm">
+                                <i class="fas fa-book-open"></i> Read
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if sop_articles|length >= 10 %}
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('knowledge.index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-ellipsis-h"></i> View More SOPs
+                    </a>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-state text-center py-5">
+                    <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">No SOP Documents</h5>
+                    <p class="text-muted">SOP documents are being prepared.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Links -->
+            <div class="panel-wood mb-4">
+                <div class="section-header">
+                    <h5>
+                        <i class="fas fa-link"></i> Quick Links
+                    </h5>
+                </div>
+                <div class="quick-links">
+                    <a href="{{ url_for('knowledge.index') }}" class="quick-link-item">
+                        <div class="link-icon" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="link-content">
+                            <h6>Knowledge Base</h6>
+                            <p>Browse all technical docs</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+
+                    <a href="{{ url_for('forum.index') }}" class="quick-link-item">
+                        <div class="link-icon" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="link-content">
+                            <h6>Forum</h6>
+                            <p>Share experience & ask</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+
+                    <a href="{{ url_for('ai.assistant') }}" class="quick-link-item">
+                        <div class="link-icon" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="link-content">
+                            <h6>AI Assistant</h6>
+                            <p>Smart Q&A and advice</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+
+                    <a href="{{ url_for('operator.equipment') }}" class="quick-link-item">
+                        <div class="link-icon" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                        <div class="link-content">
+                            <h6>My Equipment</h6>
+                            <p>Check equipment status</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+
+                    <a href="{{ url_for('operator.report_anomaly') }}" class="quick-link-item">
+                        <div class="link-icon" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="link-content">
+                            <h6>Report Anomaly</h6>
+                            <p>Report equipment issues</p>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="panel-wood">
+                <div class="section-header">
+                    <h5>
+                        <i class="fas fa-question-circle"></i> FAQ
+                    </h5>
+                </div>
+                <div class="faq-list">
+                    {% if faq_articles %}
+                        {% for faq in faq_articles[:5] %}
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <i class="fas fa-question"></i>
+                                <a href="{{ url_for('knowledge.article', article_id=faq.id) }}">
+                                    {{ faq.title }}
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-question"></i>
+                            <span>What to check before starting?</span>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-question"></i>
+                            <span>How to handle abnormal noise?</span>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-question"></i>
+                            <span>Emergency stop procedures?</span>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-question"></i>
+                            <span>Maintenance cycle frequency?</span>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <i class="fas fa-question"></i>
+                            <span>How to log operation records?</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('knowledge.index') }}?category=faq" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-plus"></i> View More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header {
+    border-bottom: 3px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 15px;
+}
+
+.page-header h2 {
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+/* Safety Alert Section */
+.safety-alert {
+    background: linear-gradient(135deg, #fff5f5, #ffe5e5);
+    border-left: 5px solid #e74c3c;
+    padding: 0;
+    overflow: hidden;
+}
+
+.alert-header {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.alert-header i {
+    font-size: 2rem;
+}
+
+.alert-header h4 {
+    margin: 0;
+    font-weight: bold;
+}
+
+.alert-content {
+    padding: 25px;
+}
+
+.safety-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.safety-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.safety-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.safety-card h6 {
+    color: #2c3e50;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.safety-card p {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+    min-height: 60px;
+}
+
+/* Section Header */
+.section-header {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.section-header h4, .section-header h5 {
+    color: #2c3e50;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* SOP List */
+.sop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.sop-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.sop-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: #3498db;
+}
+
+.sop-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.sop-content {
+    flex: 1;
+}
+
+.sop-content h5 {
+    margin: 0 0 10px 0;
+    font-weight: bold;
+}
+
+.sop-content h5 a {
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.sop-content h5 a:hover {
+    color: #3498db;
+}
+
+.sop-summary {
+    color: #666;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.sop-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tag-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: white;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    margin-left: 3px;
+}
+
+.sop-action {
+    flex-shrink: 0;
+}
+
+/* Quick Links */
+.quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quick-link-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.quick-link-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+}
+
+.link-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.link-content {
+    flex: 1;
+}
+
+.link-content h6 {
+    margin: 0 0 5px 0;
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+.link-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.quick-link-item > i {
+    color: #ccc;
+    font-size: 1.2rem;
+}
+
+/* FAQ List */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq-item {
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    border-left: 4px solid #3498db;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+    background: rgba(52, 152, 219, 0.1);
+    transform: translateX(5px);
+}
+
+.faq-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.faq-question i {
+    color: #3498db;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.faq-question a {
+    color: #2c3e50;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.faq-question a:hover {
+    color: #3498db;
+}
+
+/* Empty State */
+.empty-state i {
+    opacity: 0.3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sop-item {
+        flex-direction: column;
+    }
+
+    .sop-action {
+        width: 100%;
+    }
+
+    .sop-action .btn {
+        width: 100%;
+    }
+
+    .safety-card {
+        margin-bottom: 15px;
+    }
+}
+</style>
+
+<script>
+// Page Load Animation
+document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation for SOP items
+    const sopItems = document.querySelectorAll('.sop-item');
+    sopItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            item.style.transition = 'all 0.5s ease';
+            item.style.opacity = '1';
+            item.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Add fade-in animation for quick links
+    const quickLinks = document.querySelectorAll('.quick-link-item');
+    quickLinks.forEach((link, index) => {
+        link.style.opacity = '0';
+        link.style.transform = 'translateX(-20px)';
+        setTimeout(() => {
+            link.style.transition = 'all 0.5s ease';
+            link.style.opacity = '1';
+            link.style.transform = 'translateX(0)';
+        }, index * 100 + 300);
+    });
+});
+</script>
+{% endblock %}

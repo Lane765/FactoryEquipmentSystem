@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+
+{% block title %}ML Model Management - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    /* Material You ML Management */
+    .ml-management {
+        width: 100%;
+    }
+
+    /* Page Header */
+    .ml-page-header {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .ml-page-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--md-on-surface);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+        margin-bottom: var(--md-space-2);
+    }
+
+    .ml-page-title i {
+        color: var(--md-primary);
+        font-size: 36px;
+    }
+
+    .ml-page-subtitle {
+        color: var(--md-on-surface-variant);
+        font-size: 15px;
+        margin-left: 48px;
+    }
+
+    /* Grid Layout */
+    .ml-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--md-space-6);
+        margin-bottom: var(--md-space-6);
+    }
+
+    /* Upload Card */
+    .upload-card {
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-2xl);
+        padding: var(--md-space-6);
+        box-shadow: var(--md-elevation-2);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-5);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .card-title i {
+        color: var(--md-primary);
+        font-size: 24px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--md-space-4);
+        margin-bottom: var(--md-space-4);
+    }
+
+    .form-input-ml {
+        padding: var(--md-space-3) var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 14px;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+    }
+
+    .form-input-ml::placeholder {
+        color: var(--md-on-surface-variant);
+        opacity: 0.6;
+    }
+
+    .form-input-ml:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    .file-input-wrapper {
+        display: flex;
+        gap: var(--md-space-3);
+        align-items: center;
+    }
+
+    .file-input {
+        flex: 1;
+        padding: var(--md-space-3);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .upload-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3) var(--md-space-6);
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        border: none;
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .upload-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    /* Model List Card */
+    .model-list-card {
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-2xl);
+        padding: var(--md-space-6);
+        box-shadow: var(--md-elevation-2);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    /* Model Item */
+    .model-item {
+        background-color: var(--md-surface-container-high);
+        border-radius: var(--md-radius-xl);
+        padding: var(--md-space-4);
+        margin-bottom: var(--md-space-3);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all var(--md-transition-fast);
+    }
+
+    .model-item:hover {
+        background-color: var(--md-surface-container-highest);
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .model-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .model-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--md-space-3);
+    }
+
+    .model-info {
+        flex: 1;
+    }
+
+    .model-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-1);
+    }
+
+    .model-version {
+        color: var(--md-on-surface-variant);
+        font-size: 13px;
+        font-weight: 600;
+        margin-left: var(--md-space-2);
+    }
+
+    .model-details {
+        font-size: 12px;
+        color: var(--md-on-surface-variant);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--md-space-3);
+        margin-top: var(--md-space-2);
+    }
+
+    .model-detail-item {
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-1);
+    }
+
+    .model-detail-item i {
+        color: var(--md-primary);
+        font-size: 11px;
+    }
+
+    .model-status {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-2) var(--md-space-3);
+        border-radius: var(--md-radius-full);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .model-status.active {
+        background-color: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .model-status.inactive {
+        background-color: rgba(148, 163, 184, 0.2);
+        color: #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .model-actions {
+        display: flex;
+        gap: var(--md-space-2);
+        margin-top: var(--md-space-3);
+    }
+
+    .model-btn {
+        padding: var(--md-space-2) var(--md-space-3);
+        background-color: var(--md-surface-container-highest);
+        color: var(--md-on-surface);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: var(--md-radius-md);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .model-btn:hover {
+        transform: scale(1.05);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .model-btn.activate:hover {
+        background-color: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .model-btn.rollback:hover {
+        background-color: rgba(251, 146, 60, 0.2);
+        color: #fdba74;
+        border-color: rgba(251, 146, 60, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: var(--md-space-8);
+        color: var(--md-on-surface-variant);
+    }
+
+    .empty-state-icon {
+        font-size: 48px;
+        color: var(--md-primary);
+        opacity: 0.3;
+        margin-bottom: var(--md-space-3);
+    }
+
+    .empty-state-text {
+        font-size: 14px;
+    }
+
+    /* Loading State */
+    .loading-state {
+        text-align: center;
+        padding: var(--md-space-8);
+        color: var(--md-on-surface-variant);
+    }
+
+    .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid var(--md-surface-container-high);
+        border-top-color: var(--md-primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto var(--md-space-3);
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .ml-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ml-management">
+    <!-- Page Header -->
+    <div class="ml-page-header">
+        <h1 class="ml-page-title">
+            <i class="fas fa-brain"></i>
+            ML Model Management
+        </h1>
+        <p class="ml-page-subtitle">Upload, manage, and deploy machine learning models</p>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="ml-grid">
+        <!-- Upload Card -->
+        <div class="upload-card">
+            <h2 class="card-title">
+                <i class="fas fa-upload"></i>
+                Upload New Model
+            </h2>
+
+            <form id="uploadForm">
+                <div class="form-grid">
+                    <input type="text" name="model_name" class="form-input-ml" placeholder="Model Name" required>
+                    <input type="text" name="model_type" class="form-input-ml" placeholder="Model Type (LSTM/RandomForest)" required>
+                    <input type="text" name="version" class="form-input-ml" placeholder="Version (e.g. v1.0)" required>
+                    <input type="number" name="prediction_frequency" class="form-input-ml" placeholder="Prediction Frequency (hours)">
+                    <input type="number" step="0.01" name="accuracy" class="form-input-ml" placeholder="Accuracy (0-1)">
+                    <input type="number" step="0.01" name="precision" class="form-input-ml" placeholder="Precision (0-1)">
+                    <input type="number" step="0.01" name="recall" class="form-input-ml" placeholder="Recall (0-1)">
+                    <input type="number" step="0.01" name="f1_score" class="form-input-ml" placeholder="F1 Score (0-1)">
+                </div>
+
+                <div class="file-input-wrapper">
+                    <input type="file" name="model_file" class="file-input" accept=".pt,.pth,.pkl,.joblib" required>
+                    <button type="button" class="upload-btn" onclick="uploadModel()">
+                        <i class="fas fa-upload"></i> Upload Model
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Model List Card -->
+        <div class="model-list-card">
+            <h2 class="card-title">
+                <i class="fas fa-list"></i>
+                Model List
+            </h2>
+            <div id="modelList">
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <div>Loading models...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function fetchModels() {
+    try {
+        const res = await fetch('/admin/api/ml/models');
+        const data = await res.json();
+        const container = document.getElementById('modelList');
+
+        if (!data.success) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="empty-state-text">Failed to load models</div>
+                </div>
+            `;
+            return;
+        }
+
+        if (!data.models.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                    <div class="empty-state-text">No models uploaded yet</div>
+                </div>
+            `;
+            return;
+        }
+
+        const rows = data.models.map(m => `
+            <div class="model-item">
+                <div class="model-header">
+                    <div class="model-info">
+                        <div class="model-name">
+                            ${m.model_name}
+                            <span class="model-version">${m.version}</span>
+                        </div>
+                        <div class="model-details">
+                            <div class="model-detail-item">
+                                <i class="fas fa-tag"></i>
+                                <span>${m.model_type}</span>
+                            </div>
+                            ${m.accuracy ? `
+                                <div class="model-detail-item">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Acc: ${(m.accuracy * 100).toFixed(1)}%</span>
+                                </div>
+                            ` : ''}
+                            ${m.prediction_frequency ? `
+                                <div class="model-detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>${m.prediction_frequency}h</span>
+                                </div>
+                            ` : ''}
+                            ${m.file_path ? `
+                                <div class="model-detail-item">
+                                    <i class="fas fa-file"></i>
+                                    <span>${m.file_path.split('/').pop()}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <span class="model-status ${m.is_active ? 'active' : 'inactive'}">
+                        ${m.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+                <div class="model-actions">
+                    <button class="model-btn activate" onclick="activateModel(${m.id})">
+                        <i class="fas fa-check"></i> Activate
+                    </button>
+                    <button class="model-btn rollback" onclick="rollbackModel(${m.id})">
+                        <i class="fas fa-undo"></i> Rollback
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        container.innerHTML = rows;
+    } catch (error) {
+        console.error('Error fetching models:', error);
+        document.getElementById('modelList').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="empty-state-text">Error loading models</div>
+            </div>
+        `;
+    }
+}
+
+async function uploadModel() {
+    const form = document.getElementById('uploadForm');
+    const fd = new FormData(form);
+
+    try {
+        const res = await fetch('/admin/api/ml/models/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+
+        if (data.success) {
+            alert('Model uploaded successfully!');
+            form.reset();
+            fetchModels();
+        } else {
+            alert(data.error || 'Upload failed');
+        }
+    } catch (error) {
+        alert('Upload failed: ' + error.message);
+    }
+}
+
+async function activateModel(id) {
+    if (!confirm('Are you sure you want to activate this model?')) return;
+
+    try {
+        const res = await fetch(`/admin/api/ml/models/${id}/activate`, { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+            alert('Model activated successfully!');
+            fetchModels();
+        } else {
+            alert('Activation failed');
+        }
+    } catch (error) {
+        alert('Activation failed: ' + error.message);
+    }
+}
+
+async function rollbackModel(id) {
+    if (!confirm('Are you sure you want to rollback this model?')) return;
+
+    try {
+        const res = await fetch(`/admin/api/ml/models/${id}/rollback`, { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+            alert('Model rolled back successfully!');
+            fetchModels();
+        } else {
+            alert(data.error || 'Rollback failed');
+        }
+    } catch (error) {
+        alert('Rollback failed: ' + error.message);
+    }
+}
+
+// Load models on page load
+fetchModels();
+</script>
+{% endblock %}

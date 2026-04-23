@@ -1,0 +1,555 @@
+{% extends "base.html" %}
+
+{% block title %}System Configuration - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    /* Material You System Configuration */
+    .system-config {
+        width: 100%;
+    }
+
+    /* Page Header */
+    .system-page-header {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .system-page-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--md-on-surface);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+        margin-bottom: var(--md-space-2);
+    }
+
+    .system-page-title i {
+        color: var(--md-primary);
+        font-size: 36px;
+    }
+
+    .system-page-subtitle {
+        color: var(--md-on-surface-variant);
+        font-size: 15px;
+        margin-left: 48px;
+    }
+
+    /* Grid Layout */
+    .system-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--md-space-6);
+    }
+
+    /* Config Card */
+    .config-card {
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-2xl);
+        padding: var(--md-space-6);
+        box-shadow: var(--md-elevation-2);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .config-card-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-5);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .config-card-title i {
+        color: var(--md-primary);
+        font-size: 24px;
+    }
+
+    /* Config Form */
+    .config-form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--md-space-4);
+        margin-bottom: var(--md-space-5);
+    }
+
+    .config-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--md-space-2);
+    }
+
+    .config-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .config-label i {
+        color: var(--md-primary);
+        font-size: 12px;
+    }
+
+    .config-input {
+        padding: var(--md-space-3) var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 14px;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+    }
+
+    .config-input::placeholder {
+        color: var(--md-on-surface-variant);
+        opacity: 0.6;
+    }
+
+    .config-input:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    /* Action Buttons */
+    .action-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3) var(--md-space-6);
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        border: none;
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+        width: 100%;
+        justify-content: center;
+    }
+
+    .action-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    .action-btn-success {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3) var(--md-space-6);
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+        width: 100%;
+        justify-content: center;
+    }
+
+    .action-btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    .action-btn-warning {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3) var(--md-space-6);
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        border: none;
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .action-btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    /* Backup Info */
+    .backup-info {
+        background-color: var(--md-surface-container-high);
+        border-left: 4px solid var(--md-primary);
+        border-radius: var(--md-radius-lg);
+        padding: var(--md-space-4);
+        margin-top: var(--md-space-4);
+        margin-bottom: var(--md-space-4);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+    }
+
+    .backup-info i {
+        color: var(--md-primary);
+        font-size: 20px;
+    }
+
+    .backup-info-text {
+        flex: 1;
+        color: var(--md-on-surface-variant);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Restore Section */
+    .restore-section {
+        display: flex;
+        gap: var(--md-space-3);
+        margin-top: var(--md-space-4);
+    }
+
+    .restore-section .config-input {
+        flex: 1;
+    }
+
+    /* Section Divider */
+    .section-divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.05);
+        margin: var(--md-space-5) 0;
+    }
+
+    /* Config Section */
+    .config-section {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .config-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .config-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-4);
+        padding-bottom: var(--md-space-2);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .config-section-title i {
+        color: var(--md-primary);
+        font-size: 18px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .system-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .restore-section {
+            flex-direction: column;
+        }
+
+        .action-btn-warning {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="system-config">
+    <!-- Page Header -->
+    <div class="system-page-header">
+        <h1 class="system-page-title">
+            <i class="fas fa-cog"></i>
+            System Configuration
+        </h1>
+        <p class="system-page-subtitle">Manage system parameters and database operations</p>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="system-grid">
+        <!-- Parameter Settings Card -->
+        <div class="config-card">
+            <h2 class="config-card-title">
+                <i class="fas fa-sliders-h"></i>
+                Parameter Settings
+            </h2>
+
+            <div id="configForm">
+                <!-- Data Collection Section -->
+                <div class="config-section">
+                    <h3 class="config-section-title">
+                        <i class="fas fa-database"></i>
+                        Data Collection
+                    </h3>
+                    <div class="config-form-grid">
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-clock"></i>
+                                Data Collection Interval (seconds)
+                            </label>
+                            <input id="data_collection_interval" type="number" class="config-input" placeholder="e.g. 60">
+                        </div>
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-calendar"></i>
+                                Log Retention (days)
+                            </label>
+                            <input id="log_retention_days" type="number" class="config-input" placeholder="e.g. 30">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Alert Section -->
+                <div class="config-section">
+                    <h3 class="config-section-title">
+                        <i class="fas fa-bell"></i>
+                        Backup & Alerts
+                    </h3>
+                    <div class="config-form-grid">
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-clock"></i>
+                                Auto Backup Time
+                            </label>
+                            <input id="auto_backup_time" type="text" class="config-input" placeholder="e.g. 03:00">
+                        </div>
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-envelope"></i>
+                                Alert Methods
+                            </label>
+                            <input id="alert_methods" type="text" class="config-input" placeholder="e.g. popup,sms,email">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Limits Section -->
+                <div class="config-section">
+                    <h3 class="config-section-title">
+                        <i class="fas fa-robot"></i>
+                        AI Call Limits (per day)
+                    </h3>
+                    <div class="config-form-grid">
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-user"></i>
+                                Operator Limit
+                            </label>
+                            <input id="ai_limit_operator" type="number" class="config-input" placeholder="e.g. 20">
+                        </div>
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-wrench"></i>
+                                Maintenance Limit
+                            </label>
+                            <input id="ai_limit_maintenance" type="number" class="config-input" placeholder="e.g. 50">
+                        </div>
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-user-shield"></i>
+                                Admin Limit
+                            </label>
+                            <input id="ai_limit_admin" type="number" class="config-input" placeholder="e.g. 100">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Frequency Section -->
+                <div class="config-section">
+                    <h3 class="config-section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Prediction Frequency
+                    </h3>
+                    <div class="config-form-grid">
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-industry"></i>
+                                Core Equipment (hours)
+                            </label>
+                            <input id="prediction_frequency_core" type="number" class="config-input" placeholder="e.g. 24">
+                        </div>
+                        <div class="config-form-group">
+                            <label class="config-label">
+                                <i class="fas fa-tools"></i>
+                                Auxiliary Equipment (hours)
+                            </label>
+                            <input id="prediction_frequency_auxiliary" type="number" class="config-input" placeholder="e.g. 48">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button class="action-btn-primary" onclick="saveConfig()">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </div>
+        </div>
+
+        <!-- Database Backup & Restore Card -->
+        <div class="config-card">
+            <h2 class="config-card-title">
+                <i class="fas fa-database"></i>
+                Database Backup & Restore
+            </h2>
+
+            <!-- Manual Backup Section -->
+            <div class="config-section">
+                <h3 class="config-section-title">
+                    <i class="fas fa-download"></i>
+                    Manual Backup
+                </h3>
+                <button class="action-btn-success" onclick="backup()">
+                    <i class="fas fa-download"></i> Create Backup Now
+                </button>
+                <div id="backupInfo"></div>
+            </div>
+
+            <!-- Restore Section -->
+            <div class="config-section">
+                <h3 class="config-section-title">
+                    <i class="fas fa-upload"></i>
+                    Restore Database
+                </h3>
+                <div class="restore-section">
+                    <input type="text" id="restoreFile" class="config-input" placeholder="Enter backup filename">
+                    <button class="action-btn-warning" onclick="restore()">
+                        <i class="fas fa-upload"></i> Restore
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadConfig() {
+    try {
+        const res = await fetch('/admin/api/system/config');
+        const data = await res.json();
+
+        if (!data.success) {
+            console.error('Failed to load config');
+            return;
+        }
+
+        const cfg = data.config || {};
+        for (const k in cfg) {
+            const el = document.getElementById(k);
+            if (el) el.value = cfg[k];
+        }
+    } catch (error) {
+        console.error('Error loading config:', error);
+    }
+}
+
+async function saveConfig() {
+    const keys = [
+        'data_collection_interval', 'log_retention_days', 'auto_backup_time', 'alert_methods',
+        'ai_limit_operator', 'ai_limit_maintenance', 'ai_limit_admin',
+        'prediction_frequency_core', 'prediction_frequency_auxiliary'
+    ];
+
+    const payload = {};
+    keys.forEach(k => {
+        const el = document.getElementById(k);
+        if (el) payload[k] = el.value;
+    });
+
+    try {
+        const res = await fetch('/admin/api/system/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            alert('Configuration saved successfully!');
+        } else {
+            alert('Failed to save configuration');
+        }
+    } catch (error) {
+        alert('Error saving configuration: ' + error.message);
+    }
+}
+
+async function backup() {
+    try {
+        const res = await fetch('/admin/api/system/backup', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+            const infoDiv = document.getElementById('backupInfo');
+            infoDiv.innerHTML = `
+                <div class="backup-info">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="backup-info-text">
+                        Backup created successfully: <strong>${data.backup_file}</strong>
+                    </div>
+                </div>
+            `;
+        } else {
+            alert(data.error || 'Backup failed');
+        }
+    } catch (error) {
+        alert('Backup failed: ' + error.message);
+    }
+}
+
+async function restore() {
+    const filename = document.getElementById('restoreFile').value;
+
+    if (!filename) {
+        alert('Please enter backup filename');
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to restore from ${filename}? This will overwrite current data!`)) {
+        return;
+    }
+
+    try {
+        const res = await fetch('/admin/api/system/restore', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ backup_file: filename })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            alert('Database restored successfully!');
+            document.getElementById('restoreFile').value = '';
+        } else {
+            alert(data.error || 'Restore failed');
+        }
+    } catch (error) {
+        alert('Restore failed: ' + error.message);
+    }
+}
+
+// Load config on page load
+loadConfig();
+</script>
+{% endblock %}

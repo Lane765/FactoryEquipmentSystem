@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}{% if user %}Edit User{% else %}Create User{% endif %} - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    /* Material You User Form */
+    .user-form-container {
+        max-width: 900px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    /* Page Header */
+    .form-page-header {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .form-page-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--md-on-surface);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+        margin-bottom: var(--md-space-2);
+    }
+
+    .form-page-title i {
+        color: var(--md-primary);
+        font-size: 36px;
+    }
+
+    .form-page-subtitle {
+        color: var(--md-on-surface-variant);
+        font-size: 15px;
+        margin-left: 48px;
+    }
+
+    /* Form Panel */
+    .form-panel {
+        background-color: var(--md-surface-container);
+        padding: var(--md-space-8);
+        border-radius: var(--md-radius-3xl);
+        box-shadow: var(--md-elevation-3);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Form Group */
+    .form-group {
+        margin-bottom: var(--md-space-6);
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: var(--md-space-3);
+        font-weight: 700;
+        color: var(--md-on-surface);
+        font-size: 14px;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label .required {
+        color: #ef4444;
+        margin-left: var(--md-space-1);
+    }
+
+    /* Form Input */
+    .form-input {
+        width: 100%;
+        padding: var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 15px;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+    }
+
+    .form-input::placeholder {
+        color: var(--md-on-surface-variant);
+        opacity: 0.6;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        background-color: var(--md-surface-container);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    .form-input:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background-color: var(--md-surface-container);
+    }
+
+    /* Form Select */
+    .form-select {
+        width: 100%;
+        padding: var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-lg);
+        color: var(--md-on-surface);
+        font-size: 15px;
+        font-weight: 600;
+        font-family: var(--md-font-sans);
+        transition: all var(--md-transition-base);
+        cursor: pointer;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    /* Form Hint */
+    .form-hint {
+        font-size: 12px;
+        color: var(--md-on-surface-variant);
+        margin-top: var(--md-space-2);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .form-hint i {
+        color: var(--md-primary);
+        font-size: 11px;
+    }
+
+    /* Form Row */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--md-space-5);
+    }
+
+    /* Form Section */
+    .form-section {
+        margin-bottom: var(--md-space-8);
+        padding-bottom: var(--md-space-6);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .form-section:last-of-type {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .form-section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-5);
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+    }
+
+    .form-section-title i {
+        color: var(--md-primary);
+        font-size: 20px;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        gap: var(--md-space-3);
+        justify-content: flex-end;
+        padding-top: var(--md-space-6);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        margin-top: var(--md-space-8);
+    }
+
+    .form-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-4) var(--md-space-6);
+        border-radius: var(--md-radius-full);
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        min-width: 140px;
+        justify-content: center;
+    }
+
+    .form-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width var(--md-transition-base), height var(--md-transition-base);
+    }
+
+    .form-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .form-btn-cancel {
+        background-color: var(--md-surface-container-high);
+        color: var(--md-on-surface);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-btn-cancel:hover {
+        background-color: var(--md-surface-container-highest);
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .form-btn-submit {
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .form-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    /* Info Box */
+    .info-box {
+        background-color: var(--md-surface-container-high);
+        border-left: 4px solid var(--md-primary);
+        border-radius: var(--md-radius-lg);
+        padding: var(--md-space-4);
+        margin-bottom: var(--md-space-6);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--md-space-3);
+    }
+
+    .info-box-icon {
+        color: var(--md-primary);
+        font-size: 20px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .info-box-content {
+        flex: 1;
+    }
+
+    .info-box-title {
+        font-weight: 700;
+        color: var(--md-on-surface);
+        margin-bottom: var(--md-space-1);
+        font-size: 14px;
+    }
+
+    .info-box-text {
+        font-size: 13px;
+        color: var(--md-on-surface-variant);
+        line-height: 1.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-page-title {
+            font-size: 24px;
+        }
+
+        .form-panel {
+            padding: var(--md-space-6);
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-form-container">
+    <!-- Page Header -->
+    <div class="form-page-header">
+        <h1 class="form-page-title">
+            <i class="fas fa-user-{% if user %}edit{% else %}plus{% endif %}"></i>
+            {% if user %}Edit User{% else %}Create New User{% endif %}
+        </h1>
+        <p class="form-page-subtitle">
+            {% if user %}Update user information and permissions{% else %}Add a new user to the system{% endif %}
+        </p>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="form-panel">
+        <form method="POST" action="{% if user %}{{ url_for('admin.edit_user', user_id=user.id) }}{% else %}{{ url_for('admin.create_user') }}{% endif %}">
+
+            <!-- Account Information Section -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-user-circle"></i>
+                    Account Information
+                </h2>
+
+                {% if not user %}
+                <div class="form-group">
+                    <label class="form-label">
+                        Username <span class="required">*</span>
+                    </label>
+                    <input type="text" name="username" class="form-input" required placeholder="Enter login username">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Username cannot be changed once created
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Initial Password <span class="required">*</span>
+                    </label>
+                    <input type="password" name="password" class="form-input" required placeholder="At least 6 characters">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        User can change password after first login
+                    </div>
+                </div>
+                {% else %}
+                <div class="info-box">
+                    <div class="info-box-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="info-box-content">
+                        <div class="info-box-title">Username: {{ user.username }}</div>
+                        <div class="info-box-text">Username cannot be changed for security reasons</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reset Password</label>
+                    <input type="password" name="new_password" class="form-input" placeholder="Leave blank to keep current password">
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Enter new password only if you want to reset it
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-id-card"></i>
+                    Personal Information
+                </h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Full Name <span class="required">*</span>
+                        </label>
+                        <input type="text" name="real_name" class="form-input" value="{{ user.real_name if user else '' }}" required placeholder="e.g. John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Role <span class="required">*</span>
+                        </label>
+                        <select name="role" class="form-select" required>
+                            <option value="">Select Role</option>
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Admin</option>
+                            <option value="maintenance" {% if user and user.role == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                            <option value="operator" {% if user and user.role == 'operator' %}selected{% endif %}>Operator</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <input type="text" name="department" class="form-input" value="{{ user.department if user else '' }}" placeholder="e.g. Maintenance Department">
+                </div>
+            </div>
+
+            <!-- Contact Information Section -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-address-book"></i>
+                    Contact Information
+                </h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" name="phone" class="form-input" value="{{ user.phone if user else '' }}" placeholder="+1 (555) 123-4567">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-input" value="{{ user.email if user else '' }}" placeholder="user@company.com">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{{ url_for('admin.users') }}" class="form-btn form-btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="form-btn form-btn-submit">
+                    <i class="fas fa-save"></i> {% if user %}Save Changes{% else %}Create User{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

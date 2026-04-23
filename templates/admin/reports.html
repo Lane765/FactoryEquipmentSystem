@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Data Reports{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-chart-line"></i> Data Reports
+        </div>
+
+        <div class="dashboard-grid" style="margin-bottom: var(--spacing-xl);">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Users</span>
+                    <div class="stat-card-icon blue"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="stat-card-value">{{ total_users }}</div>
+                <div class="stat-card-change">Registered accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Equipment</span>
+                    <div class="stat-card-icon green"><i class="fas fa-industry"></i></div>
+                </div>
+                <div class="stat-card-value">{{ total_equipment }}</div>
+                <div class="stat-card-change">Managed devices</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Tasks This Month</span>
+                    <div class="stat-card-icon orange"><i class="fas fa-tasks"></i></div>
+                </div>
+                <div class="stat-card-value">{{ month_tasks }}</div>
+                <div class="stat-card-change">New maintenance tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Faults This Month</span>
+                    <div class="stat-card-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+                <div class="stat-card-value">{{ month_faults }}</div>
+                <div class="stat-card-change">Reported fault records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Predictions</span>
+                    <div class="stat-card-icon blue"><i class="fas fa-brain"></i></div>
+                </div>
+                <div class="stat-card-value">{{ prediction_total }}</div>
+                <div class="stat-card-change">Stored prediction results</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">High Risk</span>
+                    <div class="stat-card-icon red"><i class="fas fa-radiation"></i></div>
+                </div>
+                <div class="stat-card-value">{{ prediction_high_risk }}</div>
+                <div class="stat-card-change">Predictions with risk >= 60%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Average Risk</span>
+                    <div class="stat-card-icon orange"><i class="fas fa-chart-area"></i></div>
+                </div>
+                <div class="stat-card-value">{{ prediction_avg_risk }}%</div>
+                <div class="stat-card-change">Average fault probability</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-xl);">
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-chart-pie"></i> Equipment Status Distribution</h4>
+                <canvas id="equipmentStatusChart" height="220"></canvas>
+            </div>
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-shield-alt"></i> Prediction Risk Distribution</h4>
+                <canvas id="riskDistributionChart" height="220"></canvas>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-xl);">
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-tools"></i> Maintenance Task Trend (7d)</h4>
+                <canvas id="taskTrendChart" height="220"></canvas>
+            </div>
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-exclamation-circle"></i> Fault Trend (7d)</h4>
+                <canvas id="faultTrendChart" height="220"></canvas>
+            </div>
+        </div>
+
+        <div class="card-paper" style="margin-bottom: var(--spacing-xl);">
+            <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-brain"></i> Prediction Trend (7d)</h4>
+            <canvas id="predictionTrendChart" height="120"></canvas>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: var(--spacing-lg);">
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-clock"></i> Recent Predictions</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Risk</th>
+                                <th>Remaining Life</th>
+                                <th>Model</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prediction, equipment in recent_predictions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ equipment.name }}</div>
+                                    <div class="small text-muted">{{ equipment.code }}</div>
+                                </td>
+                                <td>{{ '%.1f'|format(prediction.fault_probability or 0) }}%</td>
+                                <td>{{ prediction.remaining_life or 0 }} h</td>
+                                <td>{{ prediction.model_version or 'N/A' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No prediction records available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-paper">
+                <h4 style="color:#2c3e50; margin-bottom: var(--spacing-md);"><i class="fas fa-fire"></i> Highest Risk Equipment</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Risk</th>
+                                <th>Component</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prediction, equipment in top_risk_predictions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ equipment.name }}</div>
+                                    <div class="small text-muted">{{ equipment.code }}</div>
+                                </td>
+                                <td class="{% if prediction.fault_probability >= 60 %}text-danger{% elif prediction.fault_probability >= 30 %}text-warning{% else %}text-success{% endif %}">
+                                    {{ '%.1f'|format(prediction.fault_probability or 0) }}%
+                                </td>
+                                <td>{{ prediction.suspected_component or 'N/A' }}</td>
+                                <td>{{ prediction.prediction_time | datetime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No prediction records available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const trendLabels = {{ trend_labels|tojson }};
+    const equipmentStatusLabels = {{ equipment_status_labels|tojson }};
+    const equipmentStatusData = {{ equipment_status_data|tojson }};
+    const riskDistribution = {{ risk_distribution|tojson }};
+    const taskTrend = {{ task_trend|tojson }};
+    const faultTrend = {{ fault_trend|tojson }};
+    const predictionTrend = {{ prediction_trend|tojson }};
+
+    new Chart(document.getElementById('equipmentStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: equipmentStatusLabels,
+            datasets: [{
+                data: equipmentStatusData,
+                backgroundColor: ['#22c55e', '#f59e0b', '#ef4444', '#3b82f6', '#64748b']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('riskDistributionChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Low', 'Medium', 'High'],
+            datasets: [{
+                data: [riskDistribution.low, riskDistribution.medium, riskDistribution.high],
+                backgroundColor: ['#22c55e', '#f59e0b', '#ef4444']
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('taskTrendChart'), {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Tasks',
+                data: taskTrend,
+                borderColor: '#3b82f6',
+                backgroundColor: '#3b82f622',
+                fill: true,
+                tension: 0.25
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('faultTrendChart'), {
+        type: 'bar',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Faults',
+                data: faultTrend,
+                backgroundColor: '#ef4444'
+            }]
+        }
+    });
+
+    new Chart(document.getElementById('predictionTrendChart'), {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Predictions',
+                data: predictionTrend,
+                borderColor: '#8b5cf6',
+                backgroundColor: '#8b5cf622',
+                fill: true,
+                tension: 0.25
+            }]
+        }
+    });
+</script>
+{% endblock %}

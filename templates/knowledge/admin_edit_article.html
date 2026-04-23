@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{% if article %}Edit Article{% else %}Create Article{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    .article-form-input,
+    .article-form-select,
+    .article-form-textarea {
+        width: 100%;
+        background: #ffffff;
+        color: #111827;
+        caret-color: #111827;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 12px 14px;
+    }
+
+    .article-form-input::placeholder,
+    .article-form-textarea::placeholder {
+        color: #6b7280;
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-pen"></i> {% if article %}Edit Article{% else %}Create Article{% endif %}
+        </div>
+
+        <form method="post" action="{% if article %}{{ url_for('knowledge.admin_edit_article', article_id=article.id) }}{% else %}{{ url_for('knowledge.admin_create_article') }}{% endif %}">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                <div>
+                    <label style="display:block; margin-bottom:8px; color:#111827; font-weight:700;">Title</label>
+                    <input type="text" name="title" value="{{ article.title if article else '' }}" class="article-form-input" required placeholder="Enter article title">
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:8px; color:#111827; font-weight:700;">Category</label>
+                    <select name="category_id" class="article-form-select" required>
+                        <option value="">Select a category</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if article and article.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:8px; color:#111827; font-weight:700;">Equipment Type</label>
+                    <input type="text" name="equipment_type" value="{{ article.equipment_type if article else '' }}" class="article-form-input" placeholder="e.g. CNC">
+                </div>
+                <div>
+                    <label style="display:block; margin-bottom:8px; color:#111827; font-weight:700;">Workshop</label>
+                    <input type="text" name="workshop" value="{{ article.workshop if article else '' }}" class="article-form-input" placeholder="e.g. Workshop 1">
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label style="display:flex; align-items:center; gap:8px; color:#111827; font-weight:700;">
+                    <input type="checkbox" name="is_featured" value="1" {% if article and article.is_featured %}checked{% endif %}>
+                    Feature this article
+                </label>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <label style="display:block; margin-bottom:8px; color:#111827; font-weight:700;">Content</label>
+                <textarea name="content" class="article-form-textarea" rows="18" required placeholder="Write the article content here...">{{ article.content if article else '' }}</textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px;">
+                <a href="{{ url_for('knowledge.admin_articles') }}" class="btn-metal btn-metal-secondary">Cancel</a>
+                <button type="submit" class="btn-metal btn-metal-primary">
+                    <i class="fas fa-save"></i> {% if article %}Save Changes{% else %}Create Article{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

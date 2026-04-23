@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}New Post - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    .forum-form-input,
+    .forum-form-textarea,
+    .forum-form-select {
+        background: #ffffff;
+        color: #111827;
+        caret-color: #111827;
+    }
+
+    .forum-form-input::placeholder,
+    .forum-form-textarea::placeholder {
+        color: #6b7280;
+        opacity: 1;
+    }
+</style>
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-edit"></i> New Post
+        </div>
+
+        <div style="margin-bottom: var(--spacing-lg);">
+            <a href="{{ url_for('forum.index') }}" class="btn-metal btn-metal-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Forum
+            </a>
+        </div>
+
+        <div style="max-width: 800px; margin: 0 auto;">
+            <form method="POST" action="{{ url_for('forum.create_post') }}">
+                <div style="margin-bottom: var(--spacing-md);">
+                    <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">Title</label>
+                    <input type="text" name="title" class="form-control forum-form-input" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" required placeholder="Enter post title">
+                </div>
+
+                <div style="margin-bottom: var(--spacing-md);">
+                    <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">Section</label>
+                    <select name="section_id" class="form-control forum-form-select" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" required>
+                        <option value="">Select Section</option>
+                        {% for section in sections %}
+                        <option value="{{ section.id }}" {% if selected_section_id == section.id %}selected{% endif %}>{{ section.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom: var(--spacing-md);">
+                    <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">Related Equipment (Optional)</label>
+                    <select name="related_equipment_id" class="form-control forum-form-select" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">None</option>
+                        {% for equipment in equipment_list %}
+                        <option value="{{ equipment.id }}">{{ equipment.name }} ({{ equipment.code }})</option>
+                        {% endfor %}
+                    </select>
+                    <div style="color: #7f8c8d; font-size: 12px; margin-top: 4px;">
+                        Select equipment if discussion is about a specific equipment
+                    </div>
+                </div>
+
+                <div style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600;">Content</label>
+                    <textarea name="content" class="form-control forum-form-textarea" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; min-height: 300px;" required placeholder="Enter post content..."></textarea>
+                    <div style="color: #7f8c8d; font-size: 12px; margin-top: 4px;">
+                        Supported HTML tags: &lt;p&gt;, &lt;br&gt;, &lt;strong&gt;, &lt;em&gt;, &lt;u&gt;, &lt;code&gt;
+                    </div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button type="submit" class="btn-metal btn-metal-primary" style="padding: 10px 40px; font-size: 16px;">
+                        <i class="fas fa-paper-plane"></i> Publish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

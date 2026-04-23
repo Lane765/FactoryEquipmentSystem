@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{% if equipment %}Edit Equipment{% else %}Add Equipment{% endif %}{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-4">
+                <h2 class="h3 mb-0 text-white">
+                    <i class="fas fa-{% if equipment %}edit{% else %}plus{% endif %} text-primary me-2"></i>
+                    {% if equipment %}Edit Equipment{% else %}Add New Equipment{% endif %}
+                </h2>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <form method="POST" action="{% if equipment %}{{ url_for('admin.edit_equipment', equipment_id=equipment.id) }}{% else %}{{ url_for('admin.create_equipment') }}{% endif %}">
+                        
+                        <!-- Basic Info -->
+                        <h5 class="text-white mb-3 border-bottom border-secondary pb-2">
+                            <i class="fas fa-info-circle me-2"></i>Basic Info
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Equipment Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" name="name" value="{{ equipment.name if equipment else '' }}" required placeholder="e.g. CNC Center">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Equipment Code <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" name="code" value="{{ equipment.code if equipment else '' }}" {% if equipment %}readonly{% else %}required{% endif %} placeholder="e.g. EQ-001">
+                                {% if equipment %}
+                                <div class="form-text text-secondary">Code cannot be modified</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Category <span class="text-danger">*</span></label>
+                                <select class="form-select bg-dark text-white border-secondary" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Production Equipment" {% if equipment and equipment.category == 'Production Equipment' %}selected{% endif %}>Production Equipment</option>
+                                    <option value="Inspection Equipment" {% if equipment and equipment.category == 'Inspection Equipment' %}selected{% endif %}>Inspection Equipment</option>
+                                    <option value="Auxiliary Equipment" {% if equipment and equipment.category == 'Auxiliary Equipment' %}selected{% endif %}>Auxiliary Equipment</option>
+                                    <option value="Transport Equipment" {% if equipment and equipment.category == 'Transport Equipment' %}selected{% endif %}>Transport Equipment</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Model</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" name="model" value="{{ equipment.model if equipment else '' }}" placeholder="e.g. XK714D">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Manufacturer</label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" name="manufacturer" value="{{ equipment.manufacturer if equipment else '' }}" placeholder="e.g. ABC Machine Co.">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Purchase Date</label>
+                                <input type="date" class="form-control bg-dark text-white border-secondary" name="purchase_date" value="{% if equipment and equipment.purchase_date %}{{ equipment.purchase_date.strftime('%Y-%m-%d') }}{% endif %}">
+                            </div>
+                        </div>
+
+                        <!-- Location & Responsible -->
+                        <h5 class="text-white mb-3 border-bottom border-secondary pb-2 pt-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>Location & Responsible
+                        </h5>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Location <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" name="location" value="{{ equipment.location if equipment else '' }}" required placeholder="e.g. Workshop 1 Line 3">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label text-white">Responsible Person</label>
+                                <select class="form-select bg-dark text-white border-secondary" name="responsible_user_id">
+                                    <option value="">Unassigned</option>
+                                    {% for user in maintenance_users %}
+                                    <option value="{{ user.id }}" {% if equipment and equipment.responsible_user_id == user.id %}selected{% endif %}>
+                                        {{ user.real_name }} ({{ user.department or 'No Dept' }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Status & Description -->
+                        <h5 class="text-white mb-3 border-bottom border-secondary pb-2 pt-2">
+                            <i class="fas fa-clipboard-list me-2"></i>Status & Description
+                        </h5>
+
+                        <div class="row g-3 mb-4">
+                            {% if equipment %}
+                            <div class="col-12">
+                                <label class="form-label text-white">Status <span class="text-danger">*</span></label>
+                                <select class="form-select bg-dark text-white border-secondary" name="status" required>
+                                    <option value="normal" {% if equipment.status == 'normal' %}selected{% endif %}>Normal</option>
+                                    <option value="warning" {% if equipment.status == 'warning' %}selected{% endif %}>Warning</option>
+                                    <option value="fault" {% if equipment.status == 'fault' %}selected{% endif %}>Fault</option>
+                                    <option value="maintenance" {% if equipment.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                                    <option value="offline" {% if equipment.status == 'offline' %}selected{% endif %}>Offline</option>
+                                </select>
+                            </div>
+                            {% endif %}
+
+                            <div class="col-12">
+                                <label class="form-label text-white">Description</label>
+                                <textarea class="form-control bg-dark text-white border-secondary" name="description" rows="4" placeholder="Detailed description, usage, features, etc.">{{ equipment.description if equipment else '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a href="{{ url_for('admin.equipment') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-save me-2"></i>{% if equipment %}Save Changes{% else %}Add Equipment{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

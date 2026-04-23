@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}Report Anomaly - Operator{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="panel-wood">
+                <div class="panel-header mb-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Report Anomaly
+                    </h2>
+                    <p class="text-muted mb-0">Found equipment anomaly? Report it promptly for quick resolution.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}times-circle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form id="anomalyForm" method="POST" action="{{ url_for('operator.report_anomaly') }}">
+
+                    <!-- Select Equipment -->
+                    <div class="form-group">
+                        <label for="equipment_id" class="form-label">
+                            <i class="fas fa-industry"></i> Select Equipment <span class="text-danger">*</span>
+                        </label>
+                        <select name="equipment_id" id="equipment_id" class="form-control form-control-lg" required>
+                            <option value="">Please select equipment</option>
+                            {% for eq in equipment %}
+                                <option value="{{ eq.id }}">{{ eq.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">Select the equipment with anomaly</small>
+                    </div>
+
+                    <!-- Anomaly Type -->
+                    <div class="form-group">
+                        <label for="anomaly_type" class="form-label">
+                            <i class="fas fa-tags"></i> Anomaly Type <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="anomaly_type" id="anomaly_type" class="form-control form-control-lg" placeholder="e.g. Noise, Leakage, Abnormal Params" required>
+                        <small class="form-text text-muted">Enter the type of anomaly</small>
+                    </div>
+
+                    <!-- Severity -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-signal"></i> Severity <span class="text-danger">*</span>
+                        </label>
+                        <div class="severity-selector">
+                            <div class="severity-option">
+                                <input type="radio" name="severity" value="low" id="severity_low">
+                                <label for="severity_low" class="severity-label severity-low">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span class="severity-text">Low</span>
+                                    <small>Can Run</small>
+                                </label>
+                            </div>
+                            <div class="severity-option">
+                                <input type="radio" name="severity" value="medium" id="severity_medium">
+                                <label for="severity_medium" class="severity-label severity-medium">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <span class="severity-text">Medium</span>
+                                    <small>Attention</small>
+                                </label>
+                            </div>
+                            <div class="severity-option">
+                                <input type="radio" name="severity" value="high" id="severity_high">
+                                <label for="severity_high" class="severity-label severity-high">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span class="severity-text">High</span>
+                                    <small>Urgent</small>
+                                </label>
+                            </div>
+                            <div class="severity-option">
+                                <input type="radio" name="severity" value="critical" id="severity_critical">
+                                <label for="severity_critical" class="severity-label severity-critical">
+                                    <i class="fas fa-radiation"></i>
+                                    <span class="severity-text">Critical</span>
+                                    <small>Stop Now</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="form-label">
+                            <i class="fas fa-file-alt"></i> Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="description" id="description" class="form-control" rows="6" placeholder="Please describe the anomaly in detail, including: 1. Time of occurrence 2. Specific symptoms (sound, temperature, vibration, etc.) 3. Impact on production 4. Emergency measures taken (if any)" required></textarea>
+                        <div class="d-flex justify-content-between">
+                            <small class="form-text text-muted">Please describe in detail</small>
+                            <small class="form-text text-muted">
+                                <span id="charCount">0</span>/500 chars
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-group text-center mt-4">
+                        <button type="submit" class="btn btn-metal btn-lg px-5">
+                            <i class="fas fa-paper-plane"></i> Submit Report
+                        </button>
+                        <a href="{{ url_for('operator.anomalies') }}" class="btn btn-secondary btn-lg px-5 ml-3">
+                            <i class="fas fa-list"></i> History
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tips -->
+            <div class="panel-wood mt-4">
+                <h5 class="mb-3">
+                    <i class="fas fa-lightbulb text-warning"></i> Tips
+                </h5>
+                <ul class="tips-list">
+                    <li><i class="fas fa-check"></i> Report anomalies immediately upon discovery.</li>
+                    <li><i class="fas fa-check"></i> In emergencies, stop the machine first to ensure safety.</li>
+                    <li><i class="fas fa-check"></i> Detailed descriptions help engineers locate issues quickly.</li>
+                    <li><i class="fas fa-check"></i> Check progress in "History" after reporting.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.panel-wood {
+    padding: 30px;
+}
+
+.panel-header {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 15px;
+}
+
+.panel-header h2 {
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+.form-label {
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.form-control:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    background: white;
+}
+
+.form-control-lg {
+    font-size: 1.1rem;
+    padding: 15px 20px;
+}
+
+.text-danger {
+    color: #e74c3c;
+}
+
+/* Severity Selector */
+.severity-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.severity-option {
+    position: relative;
+}
+
+.severity-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+}
+
+.severity-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 15px;
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.5);
+    text-align: center;
+}
+
+.severity-label i {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.severity-text {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+
+.severity-label small {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.severity-option input[type="radio"]:checked + .severity-label {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.severity-low {
+    border-color: #52c41a;
+    color: #52c41a;
+}
+
+.severity-option input[type="radio"]:checked + .severity-low {
+    background: linear-gradient(135deg, #52c41a, #73d13d);
+    color: white;
+    border-color: #52c41a;
+}
+
+.severity-medium {
+    border-color: #faad14;
+    color: #faad14;
+}
+
+.severity-option input[type="radio"]:checked + .severity-medium {
+    background: linear-gradient(135deg, #faad14, #ffc53d);
+    color: white;
+    border-color: #faad14;
+}
+
+.severity-high {
+    border-color: #ff7a45;
+    color: #ff7a45;
+}
+
+.severity-option input[type="radio"]:checked + .severity-high {
+    background: linear-gradient(135deg, #ff7a45, #ff9c6e);
+    color: white;
+    border-color: #ff7a45;
+}
+
+.severity-critical {
+    border-color: #f5222d;
+    color: #f5222d;
+}
+
+.severity-option input[type="radio"]:checked + .severity-critical {
+    background: linear-gradient(135deg, #f5222d, #ff4d4f);
+    color: white;
+    border-color: #f5222d;
+}
+
+/* Tips List */
+.tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tips-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    color: #555;
+}
+
+.tips-list li:last-child {
+    border-bottom: none;
+}
+
+.tips-list li i {
+    color: #52c41a;
+    margin-right: 10px;
+}
+
+/* Character Count */
+#charCount {
+    font-weight: bold;
+    color: #3498db;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .severity-selector {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .btn-lg.ml-3 {
+        margin-left: 0 !important;
+        margin-top: 10px;
+    }
+}
+</style>
+
+<script>
+// Form Validation
+document.getElementById('anomalyForm').addEventListener('submit', function(e) {
+    let isValid = true;
+    const errors = [];
+
+    // Validate Equipment Selection
+    const equipmentId = document.getElementById('equipment_id');
+    if (!equipmentId.value) {
+        isValid = false;
+        errors.push('Please select equipment');
+        equipmentId.classList.add('is-invalid');
+    } else {
+        equipmentId.classList.remove('is-invalid');
+    }
+
+    // Validate Anomaly Type
+    const anomalyType = document.getElementById('anomaly_type');
+    if (!anomalyType.value) {
+        isValid = false;
+        errors.push('Please enter anomaly type');
+        anomalyType.classList.add('is-invalid');
+    } else {
+        anomalyType.classList.remove('is-invalid');
+    }
+
+    // Validate Severity
+    const severity = document.querySelector('input[name="severity"]:checked');
+    if (!severity) {
+        isValid = false;
+        errors.push('Please select severity');
+    }
+
+    // Validate Description
+    const description = document.getElementById('description');
+    if (!description.value.trim()) {
+        isValid = false;
+        errors.push('Please enter detailed description');
+        description.classList.add('is-invalid');
+    } else if (description.value.trim().length < 10) {
+        isValid = false;
+        errors.push('Description must be at least 10 characters');
+        description.classList.add('is-invalid');
+    } else {
+        description.classList.remove('is-invalid');
+    }
+
+    if (!isValid) {
+        e.preventDefault();
+        alert('Please complete the form:\n' + errors.join('\n'));
+        return false;
+    }
+
+    return true;
+});
+
+// Character Count
+const description = document.getElementById('description');
+const charCount = document.getElementById('charCount');
+
+description.addEventListener('input', function() {
+    const length = this.value.length;
+    charCount.textContent = length;
+
+    if (length > 500) {
+        charCount.style.color = '#f5222d';
+    } else if (length > 400) {
+        charCount.style.color = '#faad14';
+    } else {
+        charCount.style.color = '#3498db';
+    }
+});
+
+// Initialize Character Count
+charCount.textContent = description.value.length;
+</script>
+{% endblock %}

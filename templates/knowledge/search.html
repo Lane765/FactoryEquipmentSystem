@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Search{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    .knowledge-search-box {
+        background: #ffffff;
+        color: #111827;
+        caret-color: #111827;
+    }
+
+    .knowledge-search-box::placeholder {
+        color: #6b7280;
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-search"></i> Search Knowledge Base
+        </div>
+
+        <form action="{{ url_for('knowledge.search') }}" method="get" style="display:flex; gap:12px; margin-bottom:24px;">
+            <input type="text" name="q" value="{{ query }}" class="input-metal knowledge-search-box" placeholder="Search by title or content..." style="flex:1;">
+            <button type="submit" class="btn-metal btn-metal-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+
+        {% if query %}
+        <div style="color:#6b7280; margin-bottom:16px;">
+            {% if articles %}
+            {{ articles.total }} result{{ '' if articles.total == 1 else 's' }} for "{{ query }}"
+            {% else %}
+            No results for "{{ query }}"
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if articles and articles.items %}
+        <div class="card-paper" style="padding:16px;">
+            {% for article in articles.items %}
+            <div style="padding:16px 0; border-bottom:1px solid #e5e7eb;">
+                <a href="{{ url_for('knowledge.article', article_id=article.id) }}" style="font-size:18px; font-weight:700; color:#111827; text-decoration:none;">
+                    {{ article.title }}
+                </a>
+                <div style="font-size:13px; color:#6b7280; margin-top:6px;">
+                    {{ article.category.name if article.category else 'Uncategorized' }}
+                    · {{ article.published_at | datetime('%Y-%m-%d %H:%M') if article.published_at else 'Unpublished' }}
+                    · {{ article.view_count or 0 }} views
+                </div>
+                <div style="margin-top:10px; color:#374151; line-height:1.7;">
+                    {{ article.content | truncate(220) | safe }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if articles.pages > 1 %}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+            <a class="btn-metal" href="{{ url_for('knowledge.search', q=query, page=articles.prev_num) }}" {% if not articles.has_prev %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+            <div style="color:#6b7280;">Page {{ articles.page }} of {{ articles.pages }}</div>
+            <a class="btn-metal" href="{{ url_for('knowledge.search', q=query, page=articles.next_num) }}" {% if not articles.has_next %}style="pointer-events:none; opacity:0.5;"{% endif %}>
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+        {% endif %}
+        {% elif query %}
+        <div class="card-paper" style="padding:24px; text-align:center; color:#6b7280;">
+            <i class="fas fa-inbox" style="font-size:32px;"></i>
+            <div style="margin-top:8px;">No articles matched your search.</div>
+        </div>
+        {% else %}
+        <div class="card-paper" style="padding:24px; text-align:center; color:#6b7280;">
+            <i class="fas fa-book-open" style="font-size:32px;"></i>
+            <div style="margin-top:8px;">Enter a keyword to search the knowledge base.</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

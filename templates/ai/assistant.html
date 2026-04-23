@@ -1,0 +1,650 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - Smart Factory Equipment Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+<style>
+    /* Material You AI Chat Container */
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 200px);
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-3xl);
+        box-shadow: var(--md-elevation-3);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Chat Header - Dynamic Theme */
+    .chat-header {
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        padding: var(--md-space-6);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--md-elevation-2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .chat-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .chat-header-title {
+        position: relative;
+        z-index: 1;
+    }
+
+    .chat-header-title h3 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-3);
+    }
+
+    .chat-header-title p {
+        margin: var(--md-space-2) 0 0 0;
+        font-size: 13px;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    /* Usage Stats */
+    .usage-stats {
+        display: flex;
+        gap: var(--md-space-5);
+        align-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+
+    .usage-stat-item {
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        padding: var(--md-space-2) var(--md-space-4);
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: var(--md-radius-full);
+        backdrop-filter: blur(10px);
+    }
+
+    .usage-stat-item i {
+        font-size: 16px;
+    }
+
+    /* Chat Messages Area */
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: var(--md-space-6);
+        background: var(--md-surface);
+        position: relative;
+    }
+
+    /* Message Styles */
+    .message {
+        margin-bottom: var(--md-space-6);
+        display: flex;
+        gap: var(--md-space-3);
+        animation: messageSlideIn 0.3s ease-out;
+    }
+
+    @keyframes messageSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .message.user {
+        flex-direction: row-reverse;
+    }
+
+    /* Message Avatar */
+    .message-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--md-radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        color: white;
+        flex-shrink: 0;
+        box-shadow: var(--md-elevation-2);
+        position: relative;
+    }
+
+    .message.ai .message-avatar {
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+    }
+
+    .message.ai .message-avatar::after {
+        content: '🤖';
+        position: absolute;
+        font-size: 24px;
+    }
+
+    .message.user .message-avatar {
+        background: linear-gradient(135deg, var(--md-tertiary), var(--md-secondary));
+    }
+
+    /* Message Bubble */
+    .message-content {
+        max-width: 70%;
+        display: flex;
+        flex-direction: column;
+        gap: var(--md-space-2);
+    }
+
+    .message-bubble {
+        padding: var(--md-space-4) var(--md-space-5);
+        border-radius: var(--md-radius-xl);
+        line-height: 1.7;
+        font-size: 15px;
+        position: relative;
+        word-wrap: break-word;
+    }
+
+    .message.ai .message-bubble {
+        background-color: var(--md-surface-container-high);
+        color: var(--md-on-surface);
+        box-shadow: var(--md-elevation-1);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .message.user .message-bubble {
+        background: linear-gradient(135deg, var(--md-primary), var(--md-primary-container));
+        color: var(--md-on-primary);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .message-time {
+        font-size: 11px;
+        color: var(--md-on-surface-variant);
+        opacity: 0.7;
+        font-weight: 600;
+        padding: 0 var(--md-space-2);
+    }
+
+    .message.user .message-time {
+        text-align: right;
+    }
+
+    /* Quick Questions */
+    .quick-questions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: var(--md-space-3);
+        padding: var(--md-space-5);
+        background-color: var(--md-surface-container);
+        border-radius: var(--md-radius-xl);
+        margin-bottom: var(--md-space-5);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .quick-question-btn {
+        padding: var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: var(--md-radius-lg);
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        font-size: 13px;
+        text-align: left;
+        color: var(--md-on-surface);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: var(--md-space-2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .quick-question-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, var(--md-primary), transparent);
+        transition: width var(--md-transition-base);
+        opacity: 0.1;
+    }
+
+    .quick-question-btn:hover {
+        background-color: var(--md-primary-container);
+        color: var(--md-on-primary-container);
+        border-color: var(--md-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-2);
+    }
+
+    .quick-question-btn:hover::before {
+        width: 100%;
+    }
+
+    .quick-question-btn i {
+        font-size: 16px;
+        color: var(--md-primary);
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+        display: none;
+    }
+
+    .typing-indicator.active {
+        display: block;
+    }
+
+    .typing-dots {
+        display: flex;
+        gap: var(--md-space-2);
+        padding: var(--md-space-3);
+    }
+
+    .typing-dots span {
+        height: 10px;
+        width: 10px;
+        background: var(--md-primary);
+        border-radius: 50%;
+        display: inline-block;
+        animation: typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .typing-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes typing {
+        0%, 60%, 100% {
+            transform: translateY(0);
+            opacity: 0.7;
+        }
+        30% {
+            transform: translateY(-10px);
+            opacity: 1;
+        }
+    }
+
+    /* Chat Input Area */
+    .chat-input-area {
+        padding: var(--md-space-6);
+        background-color: var(--md-surface-container);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .chat-input-wrapper {
+        display: flex;
+        gap: var(--md-space-3);
+        align-items: flex-end;
+    }
+
+    .chat-input {
+        flex: 1;
+        padding: var(--md-space-4);
+        background-color: var(--md-surface-container-high);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--md-radius-xl);
+        resize: none;
+        font-size: 15px;
+        font-family: var(--md-font-sans);
+        color: var(--md-on-surface);
+        max-height: 120px;
+        min-height: 52px;
+        transition: all var(--md-transition-base);
+        line-height: 1.5;
+    }
+
+    .chat-input::placeholder {
+        color: var(--md-on-surface-variant);
+        opacity: 0.6;
+    }
+
+    .chat-input:focus {
+        outline: none;
+        border-color: var(--md-primary);
+        background-color: var(--md-surface-container);
+        box-shadow: 0 0 0 4px rgba(var(--md-primary), 0.1);
+    }
+
+    .send-button {
+        min-width: 120px;
+        padding: var(--md-space-4) var(--md-space-6);
+        background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+        color: var(--md-on-primary);
+        border: none;
+        border-radius: var(--md-radius-xl);
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all var(--md-transition-fast);
+        box-shadow: var(--md-elevation-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--md-space-2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .send-button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width var(--md-transition-base), height var(--md-transition-base);
+    }
+
+    .send-button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--md-elevation-4);
+    }
+
+    .send-button:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .send-button:active {
+        transform: translateY(0);
+    }
+
+    .send-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Scrollbar */
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+        background: var(--md-surface);
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: var(--md-surface-container-high);
+        border-radius: var(--md-radius-sm);
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+        background: var(--md-surface-container-highest);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .chat-header {
+            flex-direction: column;
+            gap: var(--md-space-3);
+            align-items: flex-start;
+        }
+
+        .usage-stats {
+            flex-direction: column;
+            gap: var(--md-space-2);
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .message-content {
+            max-width: 85%;
+        }
+
+        .quick-questions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-robot"></i> AI Assistant
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <h3><i class="fas fa-robot"></i> AI Assistant</h3>
+                    <p>Powered by AI Large Language Model</p>
+                </div>
+                <div class="usage-stats">
+                    <div class="usage-stat-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Today: <strong id="callsToday">0</strong></span>
+                    </div>
+                    <div class="usage-stat-item">
+                        <i class="fas fa-battery-three-quarters"></i>
+                        <span>Left: <strong id="remaining">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message ai">
+                    <div class="message-avatar"></div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            Hello! I am the AI assistant for the Smart Factory Equipment Management System.<br><br>
+                            <b>I can help you with:</b><br>
+                            ✓ Answering equipment operation questions<br>
+                            ✓ Providing fault diagnosis suggestions<br>
+                            ✓ Querying SOP guidelines<br>
+                            ✓ Analyzing equipment operation data<br>
+                            ✓ Maintenance guidance<br><br>
+                            Please tell me how I can help you!
+                        </div>
+                        <div class="message-time">{{ now | datetime('%H:%M') }}</div>
+                    </div>
+                </div>
+
+                <!-- Quick Questions -->
+                <div class="quick-questions">
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('What to do if equipment makes abnormal noise?')">
+                        <i class="fas fa-volume-up"></i> What to do if equipment makes abnormal noise?
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('How to perform daily maintenance?')">
+                        <i class="fas fa-tools"></i> How to perform daily maintenance?
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('How to handle high equipment temperature?')">
+                        <i class="fas fa-thermometer-full"></i> How to handle high equipment temperature?
+                    </button>
+                    <button class="quick-question-btn" onclick="sendQuickQuestion('What is the SOP?')">
+                        <i class="fas fa-book"></i> What is the SOP?
+                    </button>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="message ai">
+                        <div class="message-avatar"></div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <div class="typing-dots">
+                                    <span></span><span></span><span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <textarea
+                        id="chatInput"
+                        class="chat-input"
+                        placeholder="Enter your question... (Press Enter to send, Shift+Enter for new line)"
+                        rows="1"></textarea>
+                    <button class="send-button" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load usage stats
+    function loadUsageStats() {
+        fetch('/ai/api/usage')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('callsToday').textContent = data.calls_today;
+                    document.getElementById('remaining').textContent = data.remaining;
+                }
+            });
+    }
+
+    // Load stats on page load
+    loadUsageStats();
+
+    // Send message
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        // Add user message to UI
+        addMessage('user', message);
+        input.value = '';
+
+        // Show typing indicator
+        showTyping();
+
+        // Send to API
+        fetch('/ai/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTyping();
+
+            if (data.success || data.response) {
+                addMessage('ai', data.response);
+                // Update stats
+                loadUsageStats();
+            } else {
+                addMessage('ai', 'Sorry, I encountered some problems: ' + data.error);
+            }
+        })
+        .catch(error => {
+            hideTyping();
+            addMessage('ai', 'Sorry, service is temporarily unavailable, please try again later.');
+            console.error('Error:', error);
+        });
+    }
+
+    // Add message to UI
+    function addMessage(type, content) {
+        const messagesDiv = document.getElementById('chatMessages');
+        const now = new Date();
+        const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+                       now.getMinutes().toString().padStart(2, '0');
+
+        const userInitial = type === 'ai' ? '' : '{{ current_user.real_name[0] if current_user.real_name else current_user.username[0] }}';
+
+        const messageHTML = `
+            <div class="message ${type}">
+                <div class="message-avatar">${type === 'user' ? userInitial : ''}</div>
+                <div class="message-content">
+                    <div class="message-bubble">${content}</div>
+                    <div class="message-time">${timeStr}</div>
+                </div>
+            </div>
+        `;
+
+        // Insert before typing indicator
+        const typingIndicator = document.getElementById('typingIndicator');
+        typingIndicator.insertAdjacentHTML('beforebegin', messageHTML);
+
+        // Scroll to bottom
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // Show typing indicator
+    function showTyping() {
+        const indicator = document.getElementById('typingIndicator');
+        indicator.classList.add('active');
+        indicator.style.display = 'block';
+        const messagesDiv = document.getElementById('chatMessages');
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // Hide typing indicator
+    function hideTyping() {
+        const indicator = document.getElementById('typingIndicator');
+        indicator.classList.remove('active');
+        indicator.style.display = 'none';
+    }
+
+    // Quick questions
+    function sendQuickQuestion(question) {
+        document.getElementById('chatInput').value = question;
+        sendMessage();
+    }
+
+    // Enter to send
+    document.getElementById('chatInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // Auto-resize textarea
+    document.getElementById('chatInput').addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+</script>
+{% endblock %}

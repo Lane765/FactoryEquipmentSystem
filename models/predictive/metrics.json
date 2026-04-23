@@ -1,0 +1,29 @@
+{
+  "evaluated_on": "simulated_dataset_5000_seed_123",
+  "metrics": {
+    "fault_prediction_model.pkl": {
+      "accuracy": 0.6716,
+      "precision": 0.6531,
+      "recall": 0.678,
+      "f1_score": 0.6653
+    },
+    "fault_prediction_model_rf.pkl": {
+      "accuracy": 0.7144,
+      "precision": 0.7244,
+      "recall": 0.6564,
+      "f1_score": 0.6888
+    },
+    "fault_prediction_model_et.pkl": {
+      "accuracy": 0.7102,
+      "precision": 0.7222,
+      "recall": 0.6469,
+      "f1_score": 0.6824
+    },
+    "fault_prediction_model_lr.pkl": {
+      "accuracy": 0.7132,
+      "precision": 0.7005,
+      "recall": 0.7063,
+      "f1_score": 0.7034
+    }
+  }
+}

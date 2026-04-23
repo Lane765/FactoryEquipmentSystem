@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Page Title -->
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Total Users</span>
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ total_users }}</div>
+                <div class="stat-card-change positive">
+                    <i class="fas fa-arrow-up"></i> vs Last Month +5%
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Total Equipment</span>
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ total_equipment }}</div>
+                <div class="stat-card-change positive">
+                    <i class="fas fa-arrow-up"></i> vs Last Month +2
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Pending Tasks</span>
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ total_tasks }}</div>
+                <div class="stat-card-change">
+                    <i class="fas fa-minus"></i> This Month {{ month_tasks }}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Pending Faults</span>
+                    <div class="stat-card-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ total_faults }}</div>
+                <div class="stat-card-change negative">
+                    <i class="fas fa-arrow-down"></i> This Month {{ month_faults }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipment Status Distribution -->
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-chart-pie"></i> Equipment Status Distribution
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-md);">
+            <div class="card-paper">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; color: #27ae60; margin-bottom: 8px;">
+                        {{ status_stats.get('normal', 0) }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 14px;">
+                        <i class="fas fa-check-circle"></i> Normal
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-paper">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; color: #f39c12; margin-bottom: 8px;">
+                        {{ status_stats.get('warning', 0) }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 14px;">
+                        <i class="fas fa-exclamation-triangle"></i> Warning
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-paper">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; color: #e74c3c; margin-bottom: 8px;">
+                        {{ status_stats.get('fault', 0) }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 14px;">
+                        <i class="fas fa-times-circle"></i> Fault
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-paper">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; color: #3498db; margin-bottom: 8px;">
+                        {{ status_stats.get('maintenance', 0) }}
+                    </div>
+                    <div style="color: #7f8c8d; font-size: 14px;">
+                        <i class="fas fa-tools"></i> Maintenance
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-brain"></i> Predictive Maintenance Overview
+        </div>
+
+        <div class="dashboard-grid" style="margin-bottom: var(--spacing-lg);">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">High Risk (7d)</span>
+                    <div class="stat-card-icon red">
+                        <i class="fas fa-radiation"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ high_risk_predictions }}</div>
+                <div class="stat-card-change negative">Predictions with fault probability >= 60%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Average Risk (7d)</span>
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ avg_prediction_risk }}%</div>
+                <div class="stat-card-change">Average predicted fault probability</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Latest Model</span>
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value" style="font-size: 1.6rem;">{{ latest_model_version }}</div>
+                <div class="stat-card-change">Most recently recorded prediction model</div>
+            </div>
+        </div>
+
+        {% if prediction_rows %}
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Equipment</th>
+                        <th>Risk</th>
+                        <th>Remaining Life</th>
+                        <th>Component</th>
+                        <th>Model</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction, equipment in prediction_rows %}
+                    <tr>
+                        <td>
+                            <div class="text-white fw-bold">{{ equipment.name }}</div>
+                            <div class="small text-secondary">{{ equipment.code }}</div>
+                        </td>
+                        <td class="{% if prediction.fault_probability >= 60 %}text-danger{% elif prediction.fault_probability >= 30 %}text-warning{% else %}text-success{% endif %}">
+                            {{ '%.1f'|format(prediction.fault_probability or 0) }}%
+                        </td>
+                        <td class="text-white">{{ prediction.remaining_life or 0 }} h</td>
+                        <td class="text-white">{{ prediction.suspected_component or 'N/A' }}</td>
+                        <td class="text-secondary">{{ prediction.model_version or 'N/A' }}</td>
+                        <td class="text-secondary">{{ prediction.prediction_time | datetime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fas fa-brain"></i></div>
+            <div class="empty-state-text">No prediction results recorded yet</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Two Column Layout -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
+        <!-- Recent Tasks -->
+        <div class="panel-wood">
+            <div class="panel-wood-header">
+                <i class="fas fa-clipboard-list"></i> Recent Maintenance Tasks
+            </div>
+
+            {% if recent_tasks %}
+            <div class="task-list">
+                {% for task in recent_tasks %}
+                <div class="task-item {% if task.priority == 'high' %}high-priority{% elif task.priority == 'medium' %}medium-priority{% else %}low-priority{% endif %}">
+                    <div class="task-header">
+                        <div class="task-title">{{ task.title }}</div>
+                        <span class="badge {% if task.status == 'completed' %}badge-success{% elif task.status == 'in_progress' %}badge-info{% elif task.status == 'overdue' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ task.status }}
+                        </span>
+                    </div>
+                    <div class="task-meta">
+                        <div class="task-meta-item">
+                            <i class="fas fa-calendar"></i>
+                            {{ task.scheduled_date | datetime('%Y-%m-%d') }}
+                        </div>
+                        <div class="task-meta-item">
+                            <i class="fas fa-flag"></i>
+                            {{ task.priority }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="empty-state-text">No Maintenance Tasks</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Faults -->
+        <div class="panel-wood">
+            <div class="panel-wood-header">
+                <i class="fas fa-exclamation-circle"></i> Recent Fault Records
+            </div>
+
+            {% if recent_faults %}
+            <div class="task-list">
+                {% for fault in recent_faults %}
+                <div class="task-item {% if fault.severity == 'critical' %}high-priority{% elif fault.severity == 'high' %}medium-priority{% else %}low-priority{% endif %}">
+                    <div class="task-header">
+                        <div class="task-title">{{ fault.fault_type or 'Equipment Fault' }}</div>
+                        <span class="badge {% if fault.status == 'resolved' %}badge-success{% elif fault.status == 'in_progress' %}badge-info{% else %}badge-warning{% endif %}">
+                            {{ fault.status }}
+                        </span>
+                    </div>
+                    <div class="task-meta">
+                        <div class="task-meta-item">
+                            <i class="fas fa-clock"></i>
+                            {{ fault.reported_time | timeago }}
+                        </div>
+                        <div class="task-meta-item">
+                            <i class="fas fa-signal"></i>
+                            {{ fault.severity }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="empty-state-text">No Fault Records</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel-wood" style="margin-top: var(--spacing-lg);">
+        <div class="panel-wood-header">
+            <i class="fas fa-bolt"></i> Quick Actions
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+            <a class="btn-metal btn-metal-primary" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('admin.create_user') }}">
+                <i class="fas fa-user-plus"></i><br>
+                <span style="margin-top: 8px; display: block;">Add User</span>
+            </a>
+
+            <a class="btn-metal btn-metal-success" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('admin.create_equipment') }}">
+                <i class="fas fa-plus-circle"></i><br>
+                <span style="margin-top: 8px; display: block;">Add Equipment</span>
+            </a>
+
+            <a class="btn-metal btn-metal-primary" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('admin.reports') }}">
+                <i class="fas fa-chart-bar"></i><br>
+                <span style="margin-top: 8px; display: block;">View Reports</span>
+            </a>
+
+            <a class="btn-metal btn-metal-primary" style="width: 100%; padding: var(--spacing-lg); text-align:center;" href="{{ url_for('admin.system') }}">
+                <i class="fas fa-cog"></i><br>
+                <span style="margin-top: 8px; display: block;">System Settings</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Dashboard - Smart Factory Equipment Management System{% endblock %}
+
+{%  block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-components.css') }}">
+{%  endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Page Title -->
+    <div class="panel-wood">
+        <div class="panel-wood-header">
+            <i class="fas fa-tools"></i> Maintenance Workspace
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Tasks In Progress</span>
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ my_tasks|length }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Pending Faults</span>
+                    <div class="stat-card-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ pending_faults|length }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Warning Equip</span>
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ warning_equipment|length }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Completed This Week</span>
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ week_completed }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
+        <!-- My Tasks -->
+        <div class="panel-wood">
+            <div class="panel-wood-header">
+                <i class="fas fa-clipboard-list"></i> My Maintenance Tasks
+            </div>
+            {% if my_tasks %}
+            <div class="task-list">
+                {% for task in my_tasks[:5] %}
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-title">{{ task.title }}</div>
+                        <span class="badge badge-info">In Progress</span>
+                    </div>
+                    <div class="task-meta">
+                        <div class="task-meta-item">
+                            <i class="fas fa-calendar"></i> {{ task.scheduled_date | datetime('%m-%d %H:%M') }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-clipboard-check"></i></div>
+                <div class="empty-state-text">No Pending Tasks</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Pending Faults -->
+        <div class="panel-wood">
+            <div class="panel-wood-header">
+                <i class="fas fa-wrench"></i> Pending Faults
+            </div>
+            {% if pending_faults %}
+            <div class="task-list">
+                {% for fault in pending_faults[:5] %}
+                <div class="task-item high-priority">
+                    <div class="task-header">
+                        <div class="task-title">{{ fault.fault_type or 'Equipment Fault' }}</div>
+                        <span class="badge badge-danger">{{ fault.severity }}</span>
+                    </div>
+                    <div class="task-meta">
+                        <div class="task-meta-item">
+                            <i class="fas fa-clock"></i> {{ fault.reported_time | timeago }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="empty-state-text">No Pending Faults</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
